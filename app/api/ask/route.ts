@@ -1,5 +1,6 @@
 import { isLang, langName } from "@/lib/languages";
 import { HttpError, askJson, fail, limit, readJson, text } from "@/lib/server/sarvam";
+import { meaningfulText } from "@/lib/server/model-output";
 
 type Answer = { answer?: string; line?: number | null; onPage?: boolean };
 
@@ -23,8 +24,10 @@ export async function POST(req: Request) {
       500,
     );
 
-    const line = typeof res.line === "number" && res.line >= 1 && res.line <= lines.length ? res.line - 1 : null;
-    return Response.json({ answer: String(res.answer ?? "").slice(0, 900), line, onPage: res.onPage !== false });
+    const answer = meaningfulText(res?.answer, 900);
+    if (!answer) throw new HttpError(502, "Could not answer this page question. Please ask again.");
+    const line = Number.isInteger(res.line) && res.line! >= 1 && res.line! <= lines.length ? res.line! - 1 : null;
+    return Response.json({ answer, line, onPage: res.onPage !== false });
   } catch (err) {
     return fail(err);
   }

@@ -1,5 +1,6 @@
 import { isLang, langName } from "@/lib/languages";
 import { HttpError, askJson, fail, limit, readJson } from "@/lib/server/sarvam";
+import { recallCards } from "@/lib/server/model-output";
 
 type Cards = { cards?: { q?: string; a?: string }[] };
 
@@ -21,10 +22,7 @@ export async function POST(req: Request) {
       700,
     );
 
-    const cards = (res.cards ?? [])
-      .filter((c) => c.q && c.a)
-      .slice(0, 3)
-      .map((c) => ({ q: String(c.q).slice(0, 300), a: String(c.a).slice(0, 500) }));
+    const cards = recallCards(res?.cards);
     if (!cards.length) throw new HttpError(502, "Could not pick ideas from this page. Try again.");
     return Response.json({ cards });
   } catch (err) {

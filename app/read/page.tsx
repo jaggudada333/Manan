@@ -212,6 +212,7 @@ export default function ReadPage() {
       setThinking(false);
       await say(res.answer, to);
     } catch (e) {
+      setTalk((current) => current?.answer ? current : null);
       setError((e as Error).message);
     } finally {
       setThinking(false);
