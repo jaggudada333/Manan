@@ -5,7 +5,7 @@
 <br />
 
 <a href="https://manan-seven.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=20&duration=3200&pause=1100&color=E0892B&center=true&vCenter=true&width=720&lines=The+book+is+in+Marathi.+The+reader+thinks+in+Hindi.;Shravan+(%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%A3)+%E2%86%92+Manan+(%E0%A4%AE%E0%A4%A8%E0%A4%A8)+%E2%86%92+Nididhyasan+(%E0%A4%A8%E0%A4%BF%E0%A4%A6%E0%A4%BF%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A8);Voice-first+reading+companion+across+11+Indian+languages.;Powered+by+7+Sarvam+AI+models+%C2%B7+Zero+sign-up+%C2%B7+Local-first." alt="Manan Typing Animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=20&duration=3200&pause=1100&color=E0892B&center=true&vCenter=true&width=720&lines=The+book+is+in+Marathi.+The+reader+thinks+in+Hindi.;Shravan+(%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%A3)+%E2%86%92+Manan+(%E0%A4%AE%E0%A4%A8%E0%A4%A8)+%E2%86%92+Nididhyasan+(%E0%A4%A8%E0%A4%BF%E0%A4%A6%E0%A4%BF%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A8);Voice-first+reading+companion+with+11+language+choices.;Powered+by+8+Sarvam+AI+products+%C2%B7+Zero+sign-up+%C2%B7+Local-first." alt="Manan Typing Animation" />
 </a>
 
 <br /><br />
@@ -25,62 +25,148 @@
 <img src="https://img.shields.io/badge/Next.js-16.5.3-23170f?style=flat-square&logo=nextdotjs&logoColor=f4ecdd" alt="Next.js" />
 <img src="https://img.shields.io/badge/React-19.3.1-23170f?style=flat-square&logo=react&logoColor=e0892b" alt="React" />
 <img src="https://img.shields.io/badge/TypeScript-5-23170f?style=flat-square&logo=typescript&logoColor=f4ecdd" alt="TypeScript" />
-<img src="https://img.shields.io/badge/Sarvam_AI-7_APIs-7a1f2b?style=flat-square" alt="Sarvam AI" />
-<img src="https://img.shields.io/badge/Languages-11_Indic_%2B_EN-e0892b?style=flat-square&labelColor=23170f" alt="11 Languages" />
+<img src="https://img.shields.io/badge/Sarvam_AI-8_Products-7a1f2b?style=flat-square" alt="8 Sarvam product integrations" />
+<img src="https://img.shields.io/badge/Languages-10_Indic_%2B_English-e0892b?style=flat-square&labelColor=23170f" alt="11 language choices including English" />
 <img src="https://img.shields.io/badge/Storage-IndexedDB_Local--First-23170f?style=flat-square" alt="Local-First" />
 
 </div>
 
 ---
 
-## Overview
+## Problem & Thesis
 
-**Manan** is a voice-first reading companion built for the **Sarvam Year-End Hackathon — Resolution 01: Read More Books**.
+> *The book is in Marathi. The reader thinks in Hindi.*
 
-Point a phone at any printed page in an Indian language. Manan reads the page aloud line by line, explains unfamiliar words in the language you think in, answers spoken questions strictly from the page, coaches your own reading fluency, and schedules spoken recall before you forget.
+Millions of readers across India own books in a language they speak fluently, yet read slowly. A single unfamiliar word breaks momentum when nobody is nearby to explain it, and the book goes back on the shelf. Even when a page is finished, most of its ideas fade within weeks.
 
-Indian tradition frames deep learning in three stages:
+**Manan** is a voice-first reading companion built for the **Sarvam Year-End Hackathon — Resolution 01: Read More Books**. It turns any printed page into an interactive, bilingual, spoken learning loop—with zero sign-up and local-first privacy.
 
-| Stage | Sanskrit | Role in Manan |
-|---|---|---|
-| **01 · Hear it** | **Shravan (श्रवण)** | Snap a printed page with **Sarvam Vision** and listen line by line with **Bulbul**, with each paragraph highlighted directly on the page photo. |
-| **02 · Reflect on it** | **Manan (मनन)** | Tap any word for meaning and pronunciation (**Word Lens**), hold to ask spoken questions (**Saaras → Sarvam 105B → Bulbul**), or read aloud to the **Read-along coach**. |
-| **03 · Make it yours** | **Nididhyasan (निदिध्यासन)** | Press **Keep this page** to distill core ideas and word cards. Over the following days, answer out loud on `/recall` while **Sarvam Prism** grades retention and spaces the next review. |
+### Who Manan Is Built For
 
----
-
-## Core Capabilities
-
-- **Bridge Mode:** Hear each sentence in the book's original language followed immediately by your thinking language, preserving literary rhythm without losing meaning.
-- **Word Lens & Word Bank:** Tap any word on the page for Latin transliteration, contextual meaning, and base root form in your language. Every looked-up word is saved for later spoken recall.
-- **Page-Grounded Spoken Q&A:** Hold the microphone and ask a question in your own voice. Manan answers strictly from the current page — if the page does not contain the answer, it says so instead of guessing.
-- **Read-Along Coach & Fluency Meter:** Read a paragraph aloud yourself. Manan listens via **Saaras**, marks skipped or stumbled words so you can tap to hear them slowly, computes **correct words per minute (WPM)**, and charts your daily best over the past week.
-- **Reading Streak:** Tracks a daily 10-page goal and consecutive days read.
-- **Send to Family:** Combines a page into a single downloadable audio file in the listener's language for two-tap sharing on WhatsApp.
-- **Zero Sign-Up, Local-First:** Kept pages, word banks, streaks, and fluency charts stay in your browser via **IndexedDB** (`idb-keyval`).
+- **Students with regional-language textbooks:** Hear dense chapters read aloud, look up technical terms in the language they think in, and test recall before exams.
+- **Grandparents & older readers:** Listen to favourite books comfortably at adjustable pace (`0.7x` to `1.3x` in the reading UI) or receive a single WhatsApp-ready audio file from family.
+- **Parents reading with children:** Bridge between a heritage language and a child's everyday language sentence by sentence.
+- **Self-directed language learners:** Practice reading aloud, review word alignment after each recording, and track reading fluency in words per minute (WPM).
 
 ---
 
-## Sarvam AI Architecture
+## Philosophy: The Three-Stage Loop
 
-Every AI call is routed through a dedicated, input-validated Next.js Route Handler under `app/api/`:
+Indian tradition frames deep learning in three stages. Manan maps each stage directly to a dedicated product workflow:
 
-| Sarvam Product | Model / Engine | API Route | Responsibility |
+| Stage | Sanskrit | User Action | What Manan Does |
 |---|---|---|---|
-| **Sarvam Vision** | Document AI | `POST /api/page` | Extracts ordered paragraphs and bounding positions from photographed pages |
-| **Bulbul** | `bulbul:v4-flash` | `POST /api/speak` | Synthesizes MP3 speech for page narration, Bridge mode, word pronunciation, and answers |
-| **Saaras** | `saaras:v4` | `POST /api/listen` | Transcribes spoken questions, read-along attempts, and recall responses |
-| **Sarvam Translate** | `sarvam-translate:v1` | `POST /api/translate` | Translates passages into the reader's chosen thinking language |
-| **Transliteration** | Text Transliterate | `POST /api/word` | Generates Latin-script pronunciation guides for unfamiliar words |
-| **Sarvam 105B** | `sarvam-105b` | `/api/word`, `/api/ask`, `/api/cards` | Contextual word definitions, page-grounded Q&A, and recall card generation |
-| **Sarvam Prism** | Evaluation Model | `POST /api/grade` | Scores spoken recall answers on a 4-level retention scale |
+| **01 · Hear it** | **Shravan (श्रवण)** | Snap a printed page or load the sample | **Sarvam Vision** extracts ordered paragraphs with bounding coordinates; **Bulbul** reads aloud line by line while highlighting each paragraph directly on the page photo. |
+| **02 · Reflect on it** | **Manan (मनन)** | Explore words, ask questions, read aloud, or record a reflection | **Saaras + Sarvam 105B** support spoken Q&A and read-along alignment. **Dictate** cleans spoken reflections; **Token Factory / Gemma 4** connects ideas to exact page quotes. |
+| **03 · Make it yours** | **Nididhyasan (निदिध्यासन)** | Keep the page or a guide's recall question | Page ideas and evidence-linked guide questions enter the recall queue. On `/recall`, **Sarvam Prism** grades spoken answers on a 4-level scale and spaces the next review. |
+
+### What makes the new reflection flow different?
+
+**Your understanding → the page's evidence → tomorrow's recall.** Record a thought in your own language, review the cleaned note, and generate an evidence map rather than an unsupported summary. Each idea and recall question must include a valid paragraph number and an exact quote from that paragraph. “Find paragraph” returns you to the source; “Keep this recall question” brings the idea into the existing spoken-recall loop.
+
+Quote matching verifies the cited text exists; it does **not** prove the AI's interpretation is correct. Manan exposes the source so readers can check it. See [the reflection and evidence-guide documentation](READING-FEATURES.md) for implementation details and limits.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser (Zero Sign-Up · Local-First)"]
+    UI["Next.js App Router UI (/read, /recall)"]
+    Mic["MediaRecorder & Audio Playback"]
+    IDB["IndexedDB: Cards, Word Bank, Reflections, Streaks, WPM"]
+  end
+
+  subgraph Server["Next.js Route Handlers (app/api/*)"]
+    PageAPI["/api/page"]
+    SpeakAPI["/api/speak"]
+    TransAPI["/api/translate"]
+    WordAPI["/api/word"]
+    AskAPI["/api/ask"]
+    ListenAPI["/api/listen"]
+    CardsAPI["/api/cards"]
+    GradeAPI["/api/grade"]
+    GuideAPI["/api/guide"]
+    ReflectionAPI["/api/reflection"]
+  end
+
+  subgraph Sarvam["Sarvam AI Platform (lib/server/sarvam.ts)"]
+    Vision["Sarvam Vision (Document AI)"]
+    Bulbul["Bulbul (bulbul:v4-flash)"]
+    Translate["Sarvam Translate (sarvam-translate:v1)"]
+    Translit["Transliteration"]
+    LLM["Sarvam 105B (sarvam-105b)"]
+    Saaras["Saaras (saaras:v4)"]
+    Prism["Sarvam Prism"]
+    Gemma["Token Factory (gemma4)"]
+    Dictate["Dictate (clean dictation)"]
+  end
+
+  UI --> PageAPI --> Vision
+  UI --> SpeakAPI --> Bulbul
+  UI --> TransAPI --> Translate
+  UI --> WordAPI --> Translit
+  UI --> WordAPI --> LLM
+  UI --> AskAPI --> LLM
+  Mic --> ListenAPI --> Saaras
+  UI --> CardsAPI --> LLM
+  UI --> GradeAPI --> Prism
+  UI --> GuideAPI --> Gemma
+  Mic --> ReflectionAPI --> Dictate
+  UI <--> IDB
+```
+
+---
+
+## Deep-Dive: Core Capabilities
+
+1. **Page Capture & Layout Highlighting (`/read`):**
+   Upload or photograph any printed page (or click **Try a sample Marathi page**). `POST /api/page` submits the image to Sarvam Vision and polls `GET /api/page?job=...` until ordered text blocks and bounding boxes are ready. As Bulbul reads, the active paragraph highlights in sync on both the photo and the text pane.
+2. **Bridge Mode (`Book` · `Mine` · `Both`):**
+   Switch between hearing the page in its original language, in your thinking language, or in **Bridge Mode (`Both`)**, where each sentence is spoken in the book's language and immediately followed by its translation via **Sarvam Translate**.
+3. **Word Lens & Personal Word Bank:**
+   Tap any word on the page to trigger `POST /api/word`. Manan runs **Transliteration** (to Latin script) and **Sarvam 105B** in parallel to display pronunciation, contextual meaning, and base root form in your language—and automatically saves the word to your IndexedDB word bank for later recall.
+4. **Page-Grounded Spoken Q&A:**
+   Hold the microphone button (`HoldToTalk`) and ask a question out loud. **Saaras** transcribes your speech, **Sarvam 105B** answers strictly from the current page's lines (highlighting the supporting paragraph), and **Bulbul** speaks the answer back. If the answer is not on the page, Manan explicitly says so instead of guessing.
+5. **Read-Along Coach & Fluency Meter:**
+   Read any paragraph aloud yourself. **Saaras** transcribes your reading, `lib/client/align.ts` aligns spoken words against the printed text to mark skipped or stumbled words, and Manan computes **correct words per minute (WPM)**—charting your daily best across the past week alongside your 10-page daily reading streak.
+6. **Spaced Recall Graded by Sarvam Prism (`/recall`):**
+   Press **Keep this page** to generate 2–3 idea cards via `POST /api/cards`. On `/recall`, answer both idea cards and saved Word Bank cards out loud. **Sarvam Prism** (`POST /api/grade`) evaluates comprehension on a 4-level scale (`Not this time`, `A little`, `Mostly there`, `Got it`) and schedules the next review interval.
+7. **Send to Family:**
+   Combines the passage's spoken audio into a single downloadable file in the listener's language for two-tap sharing on WhatsApp.
+8. **Spoken Reading Reflections — Dictate:**
+   Click **Record a reflection** after scanning a page. Recording stops automatically at 25 seconds. Dictate cleans the speech using the page as vocabulary context; the result remains editable. If cleaning degrades to a raw transcript, the UI says so. **Save reflection** stores the note locally, keyed to the page text and language pair, so it can be restored when the same page is loaded again. Typing a reflection is also supported.
+9. **Evidence Maps & Personal Recall — Token Factory / Gemma 4:**
+   Click **Connect ideas to evidence** to generate up to three ideas and one recall question in your thinking language, informed by your optional reflection. Each item must quote the numbered page exactly, allowing whitespace differences. Missing, invented or out-of-range citations and placeholder answers are rejected. Jump to the supporting paragraph, reveal the answer when ready, and keep the question for next-day recall. Editing the reflection clears the generated guide so it cannot silently retain stale context.
+
+---
+
+## Sarvam AI API Reference
+
+All 10 backend routes live under `app/api/` and share validation, rate limiting, and error normalization from `lib/server/sarvam.ts`. The integrations cover 8 Sarvam product categories; translation and transliteration belong to the same category.
+
+| Route | Method | Sarvam Service / Model | Rate Limit | Purpose |
+|---|---|---|---|---|
+| `/api/page` | `POST` / `GET` | Sarvam Vision (Document AI) | — | Extracts ordered paragraphs and layout coordinates from page photos |
+| `/api/speak` | `POST` | Bulbul (`bulbul:v4-flash`) | 60 / min | Synthesizes MP3 speech with adjustable pace (`0.6x`–`1.4x`) |
+| `/api/listen` | `POST` | Saaras (`saaras:v4`) | — | Transcribes spoken questions, read-along attempts, and recall answers |
+| `/api/translate` | `POST` | Sarvam Translate (`sarvam-translate:v1`) | 60 / min | Translates passages into the reader's thinking language |
+| `/api/word` | `POST` | Transliteration + `sarvam-105b` | 40 / min | Returns Latin transliteration, contextual meaning, and root form |
+| `/api/ask` | `POST` | `sarvam-105b` | — | Answers questions strictly grounded in the current page's lines |
+| `/api/cards` | `POST` | `sarvam-105b` | — | Generates 2–3 spaced-recall Q&A cards from the page |
+| `/api/grade` | `POST` | Sarvam Prism | — | Grades spoken recall answers on a 4-level retention scale |
+| `/api/guide` | `POST` | Token Factory (`gemma4`, Chat Completions V2) | 8 / min | Builds an evidence map and recall question; verifies paragraph references and exact quotes |
+| `/api/reflection` | `POST` | Dictate | 12 / min | Cleans a short spoken reflection; accepts up to 4 MB and 30 seconds, with a 25-second UI limit |
+
+Empty or placeholder Q&A answers are rejected before speech playback. Invalid recall cards are filtered out; if none remain, the reader receives a retry error instead of saving junk cards. These guards do not guarantee model correctness or availability.
 
 <details>
-<summary><b>Explore the 11 Supported Languages & Pairing Matrix</b></summary>
+<summary><b>Supported Language Choices (10 Indic Languages + English)</b></summary>
 
 <br />
 
-Any language below can be selected independently as the **book language** or the **reader's thinking language**:
+Any language below can be paired independently as the **book language** (`from`) or the **reader's thinking language** (`to`):
 
 | Code | Language | Native Script |
 |---|---|---|
@@ -99,16 +185,18 @@ Any language below can be selected independently as the **book language** or the
 </details>
 
 <details>
-<summary><b>Explore the Security & Privacy Architecture</b></summary>
+<summary><b>Security & Privacy Architecture</b></summary>
 
 <br />
 
 | Control | Implementation |
 |---|---|
-| **Server-Only Key Isolation** | `SARVAM_API_KEY` is read exclusively in `lib/server/sarvam.ts` (guarded by `server-only`) and never serialized to the browser. |
-| **Payload & Rate Limits** | Every route validates types, payload byte limits, and BCP-47 language codes, backed by per-IP rate limiting. |
-| **Ephemeral Media** | Page photos and audio recordings are streamed to Sarvam APIs for inference and are not stored on the server. |
-| **Hardened HTTP Headers** | `next.config.ts` enforces `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'none'`, and `Permissions-Policy` (`microphone=(self), camera=(self)`). |
+| **Server-Only Credentials** | `SARVAM_API_KEY` is read exclusively in `lib/server/sarvam.ts` (enforced with `server-only`) and never serialized to the browser. |
+| **Input & Rate Guards** | Every route validates payload types, byte limits, and BCP-47 language codes (`isLang`), backed by per-IP rate limiting (`limit()`). |
+| **Ephemeral Media** | Page photos and voice clips are streamed to Sarvam APIs for inference and are never persisted on the server. |
+| **Explicit AI Actions** | Recording a reflection sends audio and page vocabulary context to Dictate. Generating a guide sends the page and optional reflection to Token Factory. API credentials remain server-only. |
+| **Local Reflections** | Notes are saved only when the reader presses Save reflection. IndexedDB storage is per browser: clearing browser data removes it, and cross-device synchronization is not provided. |
+| **Hardened HTTP Headers** | `next.config.ts` enforces `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `frame-ancestors 'none'`, and `Permissions-Policy: microphone=(self), camera=(self), geolocation=()`. |
 
 </details>
 
@@ -126,7 +214,7 @@ Any language below can be selected independently as the **book language** or the
 architecture:
   framework: Next.js 16.5.3 (App Router, Turbopack, Cache Components)
   ui: React 19.3.1, Tailwind CSS 4, Framer Motion, Three.js (@react-three/fiber)
-  ai_sdk: sarvamai ^1.1.25 (7 Sarvam AI services)
+  ai_sdk: sarvamai ^1.1.25 (8 Sarvam product categories across 10 API routes)
   persistence: Browser IndexedDB via idb-keyval (zero external database)
   deployment: Vercel (HTTPS required for mobile camera & microphone access)
 ```
@@ -138,16 +226,22 @@ architecture:
 ```text
 app/
   page.tsx            Editorial landing page with 3D open-book hero
-  read/page.tsx       Core workspace: capture, read aloud, Bridge mode, Word Lens, Q&A, read-along, keep
+  read/page.tsx       Capture, listen, Bridge, Word Lens, Q&A, coaching, reflections, and evidence maps
   recall/page.tsx     Spaced spoken recall graded by Sarvam Prism, streak, and WPM fluency chart
   languages/page.tsx  Searchable language-pair selector
   use-cases/page.tsx  Reader profiles and everyday scenarios
   help/page.tsx       Frequently asked questions and privacy details
-  api/                Dedicated server routes (page, speak, listen, translate, word, ask, cards, grade)
+  api/                Routes: page, speak, listen, translate, word, ask, cards, grade, guide, reflection
+components/           3D Hero, Nav, Footer, HoldToTalk, ReadingStats, and landing motion sections
+  ReadingReflection.tsx  Dictation, editable notes, evidence maps, citations, and recall saving
 lib/
+  reading-guide.ts    Page-input and exact-quote/paragraph validation
   languages.ts        Supported language definitions and validators
   server/sarvam.ts    Server-only Sarvam client, rate limiter, and error handling
-  client/             Audio playback, voice recording, IndexedDB store, and built-in sample page
+  client/             Audio playback, voice recording, word alignment, IndexedDB store, and sample page
+scripts/
+  test-reading-features.mjs  Route and evidence-validation checks with mocked provider responses
+READING-FEATURES.md    Feature setup, privacy, limits, and verification steps
 ```
 
 ---
@@ -156,7 +250,7 @@ lib/
 
 ### Run Locally
 
-Requires **Node.js 20+** and a Sarvam API key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai).
+Requires **Node.js 20+** and a Sarvam API key. The SDK's Dictate API and Token Factory's `gemma4` model must be enabled for the account, with sufficient credits. The strip-types test command below requires a newer Node release that supports that flag; the development environment used Node.js 24. No extra key or dependency is required for these features.
 
 ```bash
 git clone https://github.com/jaggudada333/Manan.git
@@ -168,6 +262,22 @@ npm run dev
 ```
 
 Open `http://localhost:3000/read` and click **Try a sample Marathi page** to test the entire flow without a physical book.
+
+Scroll to **What did this page mean to you?** Record or type a reflection, save it, and select **Connect ideas to evidence**. Inspect the quotes, use **Find paragraph**, then keep the recall question and try it on `/recall` with **Practise anyway**. The original Q&A continues to use Sarvam 105B; the new evidence guide separately uses Gemma 4 through Token Factory.
+
+### Validation
+
+```bash
+node --experimental-strip-types --test lib/server/model-output.test.mjs
+node scripts/test-reading-features.mjs
+npx tsc --noEmit --incremental false
+npm run lint
+npm run build
+```
+
+The two test commands cover 4 model-output regression tests and 20 reading-feature checks. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate and Gemma, and a browser test used fixed OCR text with real providers to check dictation, persistence after reload, guide generation, citation navigation, and saving into recall.
+
+On the development machine, the production build passed with a temporary worker-thread runtime setting because local loopback restrictions prevented normal Turbopack child-process communication. That setting was restored afterward and is not included in the project configuration. Re-run the build in your own deployment environment.
 
 ### Deploy on Vercel
 
