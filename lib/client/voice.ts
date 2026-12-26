@@ -83,16 +83,24 @@ export class Recorder {
   async start() {
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
-    this.rec = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
-    this.chunks = [];
-    this.rec.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
-    this.rec.start();
+    try {
+      this.rec = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
+      this.chunks = [];
+      this.rec.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
+      this.rec.start();
+    } catch (err) {
+      this.stream.getTracks().forEach((t) => t.stop());
+      throw err;
+    }
   }
 
   stop(): Promise<Blob> {
     return new Promise((resolve) => {
       const rec = this.rec;
-      if (!rec || rec.state === "inactive") return resolve(new Blob());
+      if (!rec || rec.state === "inactive") {
+        this.stream?.getTracks().forEach((t) => t.stop());
+        return resolve(new Blob());
+      }
       rec.onstop = () => {
         this.stream?.getTracks().forEach((t) => t.stop());
         resolve(new Blob(this.chunks, { type: rec.mimeType || "audio/webm" }));

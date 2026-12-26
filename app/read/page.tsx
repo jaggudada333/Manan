@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Block } from "@/app/api/page/route";
 import { HoldToTalk } from "@/components/HoldToTalk";
+import { ReadingReflection } from "@/components/ReadingReflection";
 import { Nav } from "@/components/Nav";
 import { LANGUAGES, isLang, langName, type LangCode } from "@/lib/languages";
 import { post, reply, sentences } from "@/lib/client/api";
@@ -528,6 +529,7 @@ export default function ReadPage() {
                 </div>
               )}
               <p className="text-sm text-muted">Tap any word for its meaning in {langName(to)}.</p>
+              <ReadingReflection key={`${from}:${to}:${blocks.map((b) => b.text).join("\n")}`} lines={blocks.map((b) => b.text)} from={from} to={to} book={book || "A page"} onBegin={stop} onLocate={(i) => { stop(); setActive(i); document.querySelectorAll("article > p")[i]?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />
 
               <AnimatePresence>
                 {talk && (
