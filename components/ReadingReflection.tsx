@@ -7,6 +7,7 @@ import { addCards } from "@/lib/client/store";
 import { Recorder } from "@/lib/client/voice";
 import type { LangCode } from "@/lib/languages";
 import type { ReadingGuide } from "@/lib/reading-guide";
+import { ReflectionDub } from "./ReflectionDub";
 
 export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: { lines: string[]; from: LangCode; to: LangCode; book: string; onLocate: (i: number) => void; onBegin: () => void }) {
   const key = `manan:reflection:v1:${from}:${to}:${JSON.stringify(lines)}`;
@@ -18,6 +19,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: 
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [kept, setKept] = useState(false);
+  const [clip, setClip] = useState<Blob | null>(null);
   const recorder = useRef<Recorder | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), started = useRef(0), mounted = useRef(true), starting = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -31,6 +33,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: 
     setLive(false); setBusy(true); setError(null);
     try {
       const clip = await rec.stop(); if (!mounted.current) return;
+      setClip(clip);
       const form = new FormData();
       form.append("audio", new File([clip], "reflection.webm", { type: clip.type.split(";")[0] }));
       form.append("lang", to); form.append("duration", String(Date.now() - started.current)); form.append("reference", lines.join("\n"));
@@ -86,6 +89,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: 
     <p className="mt-2 text-xs text-muted">Generating the guide sends this page and your reflection to Sarvam Token Factory.</p>
     {status && <p role="status" className="mt-3 text-sm">{status}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-maroon">{error}</p>}
+    <ReflectionDub clip={clip} from={to} storageKey={key} disabled={busy || live || !ready} onBegin={onBegin} />
     {guide && <div className="mt-5 space-y-4">
       <h3 className="font-serif text-xl">An evidence map for your reading</h3>
       {guide.ideas.map((idea, i) => <div key={i} className="rounded-xl bg-paper p-4"><p>{idea.idea}</p><blockquote className="mt-2 border-l-2 border-maroon pl-3 font-deva">{idea.quote}</blockquote><button type="button" className="mt-2 text-sm text-maroon underline" onClick={() => onLocate(idea.paragraph - 1)}>Find paragraph {idea.paragraph}</button></div>)}

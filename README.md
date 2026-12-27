@@ -5,7 +5,7 @@
 <br />
 
 <a href="https://manan-seven.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=20&duration=3200&pause=1100&color=E0892B&center=true&vCenter=true&width=720&lines=The+book+is+in+Marathi.+The+reader+thinks+in+Hindi.;Shravan+(%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%A3)+%E2%86%92+Manan+(%E0%A4%AE%E0%A4%A8%E0%A4%A8)+%E2%86%92+Nididhyasan+(%E0%A4%A8%E0%A4%BF%E0%A4%A6%E0%A4%BF%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A8);Voice-first+reading+companion+with+11+language+choices.;Powered+by+8+Sarvam+AI+products+%C2%B7+Zero+sign-up+%C2%B7+Local-first." alt="Manan Typing Animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=20&duration=3200&pause=1100&color=E0892B&center=true&vCenter=true&width=720&lines=The+book+is+in+Marathi.+The+reader+thinks+in+Hindi.;Shravan+(%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%A3)+%E2%86%92+Manan+(%E0%A4%AE%E0%A4%A8%E0%A4%A8)+%E2%86%92+Nididhyasan+(%E0%A4%A8%E0%A4%BF%E0%A4%A6%E0%A4%BF%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A8);Voice-first+reading+companion+with+11+language+choices.;Powered+by+9+Sarvam+AI+products+%C2%B7+Zero+sign-up+%C2%B7+Local-first." alt="Manan Typing Animation" />
 </a>
 
 <br /><br />
@@ -25,7 +25,7 @@
 <img src="https://img.shields.io/badge/Next.js-16.5.3-23170f?style=flat-square&logo=nextdotjs&logoColor=f4ecdd" alt="Next.js" />
 <img src="https://img.shields.io/badge/React-19.3.1-23170f?style=flat-square&logo=react&logoColor=e0892b" alt="React" />
 <img src="https://img.shields.io/badge/TypeScript-5-23170f?style=flat-square&logo=typescript&logoColor=f4ecdd" alt="TypeScript" />
-<img src="https://img.shields.io/badge/Sarvam_AI-8_Products-7a1f2b?style=flat-square" alt="8 Sarvam product integrations" />
+<img src="https://img.shields.io/badge/Sarvam_AI-9_Products-7a1f2b?style=flat-square" alt="9 Sarvam product integrations" />
 <img src="https://img.shields.io/badge/Languages-10_Indic_%2B_English-e0892b?style=flat-square&labelColor=23170f" alt="11 language choices including English" />
 <img src="https://img.shields.io/badge/Storage-IndexedDB_Local--First-23170f?style=flat-square" alt="Local-First" />
 
@@ -89,6 +89,7 @@ flowchart LR
     GradeAPI["/api/grade"]
     GuideAPI["/api/guide"]
     ReflectionAPI["/api/reflection"]
+    DubAPI["/api/dub + /api/dub/status"]
   end
 
   subgraph Sarvam["Sarvam AI Platform (lib/server/sarvam.ts)"]
@@ -101,6 +102,7 @@ flowchart LR
     Prism["Sarvam Prism"]
     Gemma["Token Factory (gemma4)"]
     Dictate["Dictate (clean dictation)"]
+    Studio["Content Studio (reflection dubbing)"]
   end
 
   UI --> PageAPI --> Vision
@@ -114,6 +116,7 @@ flowchart LR
   UI --> GradeAPI --> Prism
   UI --> GuideAPI --> Gemma
   Mic --> ReflectionAPI --> Dictate
+  Mic --> DubAPI --> Studio
   UI <--> IDB
 ```
 
@@ -142,9 +145,25 @@ flowchart LR
 
 ---
 
+## Sarvam products used
+
+| Product category | Working feature |
+|---|---|
+| Sarvam 105B | Page-grounded answers, word explanations and recall cards |
+| Saaras | Spoken questions, reading practice and recall transcription |
+| Bulbul | Page narration and spoken answers |
+| Translate / Transliteration | Bilingual reading and word pronunciation support |
+| Document AI | Printed-page text and layout extraction |
+| Prism | Spoken-recall evaluation |
+| Token Factory / Gemma 4 | Evidence maps with checked page quotations |
+| Dictate | Editable, cleaned spoken reading reflections |
+| Content Studio | Translated reflection audio and SRT subtitles for family |
+
+These nine categories describe this checkout. The public app reflects the last deployed revision. Voice Agents and Cowork remain pending and are not counted as implemented products or guaranteed hackathon points.
+
 ## Sarvam AI API Reference
 
-All 10 backend routes live under `app/api/` and share validation, rate limiting, and error normalization from `lib/server/sarvam.ts`. The integrations cover 8 Sarvam product categories; translation and transliteration belong to the same category.
+All 12 backend routes live under `app/api/` and share validation, rate limiting, and error normalization from `lib/server/sarvam.ts`. The integrations cover 9 Sarvam product categories; translation and transliteration belong to the same category.
 
 | Route | Method | Sarvam Service / Model | Rate Limit | Purpose |
 |---|---|---|---|---|
@@ -158,6 +177,8 @@ All 10 backend routes live under `app/api/` and share validation, rate limiting,
 | `/api/grade` | `POST` | Sarvam Prism | — | Grades spoken recall answers on a 4-level retention scale |
 | `/api/guide` | `POST` | Token Factory (`gemma4`, Chat Completions V2) | 8 / min | Builds an evidence map and recall question; verifies paragraph references and exact quotes |
 | `/api/reflection` | `POST` | Dictate | 12 / min | Cleans a short spoken reflection; accepts up to 4 MB and 30 seconds, with a 25-second UI limit |
+| `/api/dub` | `POST` | Content Studio dubbing | 2 / min | Converts a recorded reflection into one family language; preset voice, audio + SRT, no cloning |
+| `/api/dub/status` | `POST` | Content Studio export status | 30 / min | Verifies signed job receipts; exposes only completed, non-stale export links |
 
 Empty or placeholder Q&A answers are rejected before speech playback. Invalid recall cards are filtered out; if none remain, the reader receives a retry error instead of saving junk cards. These guards do not guarantee model correctness or availability.
 
@@ -194,7 +215,7 @@ Any language below can be paired independently as the **book language** (`from`)
 | **Server-Only Credentials** | `SARVAM_API_KEY` is read exclusively in `lib/server/sarvam.ts` (enforced with `server-only`) and never serialized to the browser. |
 | **Input & Rate Guards** | Every route validates payload types, byte limits, and BCP-47 language codes (`isLang`), backed by per-IP rate limiting (`limit()`). |
 | **Ephemeral Media** | Page photos and voice clips are streamed to Sarvam APIs for inference and are never persisted on the server. |
-| **Explicit AI Actions** | Recording a reflection sends audio and page vocabulary context to Dictate. Generating a guide sends the page and optional reflection to Token Factory. API credentials remain server-only. |
+| **Explicit AI Actions** | Recording a reflection sends audio and page vocabulary context to Dictate. Generating a guide sends the page and optional reflection to Token Factory. Explicitly creating a dub sends the original recording to Content Studio. API credentials remain server-only; temporary job receipts are stored in the tab session. |
 | **Local Reflections** | Notes are saved only when the reader presses Save reflection. IndexedDB storage is per browser: clearing browser data removes it, and cross-device synchronization is not provided. |
 | **Hardened HTTP Headers** | `next.config.ts` enforces `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `frame-ancestors 'none'`, and `Permissions-Policy: microphone=(self), camera=(self), geolocation=()`. |
 
@@ -214,7 +235,7 @@ Any language below can be paired independently as the **book language** (`from`)
 architecture:
   framework: Next.js 16.5.3 (App Router, Turbopack, Cache Components)
   ui: React 19.3.1, Tailwind CSS 4, Framer Motion, Three.js (@react-three/fiber)
-  ai_sdk: sarvamai ^1.1.25 (8 Sarvam product categories across 10 API routes)
+  ai_sdk: sarvamai ^1.1.25 (9 Sarvam product categories across 12 API routes)
   persistence: Browser IndexedDB via idb-keyval (zero external database)
   deployment: Vercel (HTTPS required for mobile camera & microphone access)
 ```
@@ -250,7 +271,7 @@ READING-FEATURES.md    Feature setup, privacy, limits, and verification steps
 
 ### Run Locally
 
-Requires **Node.js 20+** and a Sarvam API key. The SDK's Dictate API and Token Factory's `gemma4` model must be enabled for the account, with sufficient credits. The strip-types test command below requires a newer Node release that supports that flag; the development environment used Node.js 24. No extra key or dependency is required for these features.
+Requires **Node.js 20+** and a Sarvam API key. The SDK's Dictate API and Token Factory's `gemma4` model must be enabled for the account, with sufficient credits. The strip-types test command below requires a newer Node release that supports that flag; the development environment used Node.js 24. No extra key or dependency is required for these features. Content Studio dubbing also uses this key, subject to account access and credits. `DUBBING_TOKEN_SECRET` is an optional dedicated server-only secret for job receipts; otherwise the existing API key is used with a separate signing domain.
 
 ```bash
 git clone https://github.com/jaggudada333/Manan.git
@@ -265,17 +286,24 @@ Open `http://localhost:3000/read` and click **Try a sample Marathi page** to tes
 
 Scroll to **What did this page mean to you?** Record or type a reflection, save it, and select **Connect ideas to evidence**. Inspect the quotes, use **Find paragraph**, then keep the recall question and try it on `/recall` with **Practise anyway**. The original Q&A continues to use Sarvam 105B; the new evidence guide separately uses Gemma 4 through Token Factory.
 
+### Share a reflection with family
+
+Record a reflection, review the original audio, choose a different language, and select **Create translated audio + subtitles**. Content Studio dubs your spoken explanation using a preset voice; written edits do not change the recording. Download links appear only when their exports finish. Processing may take longer than a minute; use **Check status / refresh links** to continue without generating another paid job. Review the translation before sharing. [Setup, privacy and limits](DUBBING.md).
+
+The checkout now implements nine product categories. Voice Agents and Cowork are **not** claimed as integrated. A read-only Managed Agents request succeeded with the local key; that is not evidence of a Cowork workflow or points eligibility. Voice Agents still needs a configured agent and deployment details.
+
 ### Validation
 
 ```bash
 node --experimental-strip-types --test lib/server/model-output.test.mjs
 node scripts/test-reading-features.mjs
+node scripts/test-dubbing.mjs
 npx tsc --noEmit --incremental false
 npm run lint
 npm run build
 ```
 
-The two test commands cover 4 model-output regression tests and 20 reading-feature checks. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate and Gemma, and a browser test used fixed OCR text with real providers to check dictation, persistence after reload, guide generation, citation navigation, and saving into recall.
+The test commands cover 4 model-output regression tests, 20 reading-feature checks, and 44 dubbing checks. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
 
 On the development machine, the production build passed with a temporary worker-thread runtime setting because local loopback restrictions prevented normal Turbopack child-process communication. That setting was restored afterward and is not included in the project configuration. Re-run the build in your own deployment environment.
 

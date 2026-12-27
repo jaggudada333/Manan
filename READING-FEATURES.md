@@ -7,6 +7,8 @@ After scanning a page, the reading screen offers two additional Sarvam integrati
 
 “Find paragraph” highlights the cited source. “Keep this recall question” adds the question to the existing next-day spoken-recall queue. Editing the reflection clears the generated map to prevent saving a guide based on stale notes.
 
+Recorded reflections can now be translated into a family member's language as audio and subtitles through Content Studio. The original recording, not the edited note, is used. See [dubbing setup, privacy and testing](DUBBING.md).
+
 ## Setup and privacy
 
 Use the existing server-only `SARVAM_API_KEY` in `.env.local` locally and Vercel environment settings in production. No browser API key or additional package is required. The account must have access and credits for Dictate and Token Factory's `gemma4` model. There is no fallback that silently substitutes another product.
