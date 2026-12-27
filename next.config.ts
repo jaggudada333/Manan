@@ -9,7 +9,7 @@ const csp = [
   "img-src 'self' blob: data:",
   "media-src 'self' blob: data:",
   "font-src 'self'",
-  `connect-src 'self'${dev ? " ws:" : ""}`,
+  `connect-src 'self' wss://*.sarvam.ai${dev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

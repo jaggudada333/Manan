@@ -50,6 +50,7 @@ export default function ReadPage() {
   const input = useRef<HTMLInputElement>(null);
 
   const stop = useCallback(() => {
+    window.dispatchEvent(new Event("manan:stop-speech"));
     run.current++;
     stopVoice();
     setPlaying(false);

@@ -11,6 +11,7 @@ export type Card = {
   step: number; // index into GAPS
   due: number; // epoch ms
   made: number;
+  lastReview?: { level: number; at: number }; // Only an actual recorded review, never inferred from scheduling.
 };
 
 // Days until the next recall, growing as the reader remembers more.
@@ -31,12 +32,14 @@ export async function addCards(cards: Omit<Card, "id" | "step" | "due" | "made">
 
 // Moves a card along the schedule after a recall graded 0 to 3. Returns days until it comes back.
 export async function review(id: string, level: number): Promise<number> {
+  if (!Number.isInteger(level) || level < 0 || level > 3) throw new Error("Invalid recall assessment.");
   const all = await loadCards();
   const card = all.find((c) => c.id === id);
   if (!card) return 0;
   card.step = level >= 2 ? Math.min(card.step + (level === 3 ? 2 : 1), GAPS.length - 1) : 0;
   const days = level === 0 ? 1 : GAPS[card.step];
   card.due = Date.now() + days * DAY;
+  card.lastReview = { level, at: Date.now() };
   await set(KEY, all);
   return days;
 }

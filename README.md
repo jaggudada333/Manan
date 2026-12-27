@@ -159,11 +159,11 @@ flowchart LR
 | Dictate | Editable, cleaned spoken reading reflections |
 | Content Studio | Translated reflection audio and SRT subtitles for family |
 
-These nine categories describe this checkout. The public app reflects the last deployed revision. Voice Agents and Cowork remain pending and are not counted as implemented products or guaranteed hackathon points.
+These nine categories describe the established integrations. This checkout also adds **private, experimental Voice Agents and Cowork workflows**, described below. Their website handlers and mocked browser flows are implemented, but live website verification is incomplete: Voice Agents rejected the configured key with HTTP 401 (invalid API key format), and the final live Cowork website test was not completed. They are not claimed as two additional fully verified products or guaranteed hackathon points. The public app reflects the last deployed revision.
 
 ## Sarvam AI API Reference
 
-All 12 backend routes live under `app/api/` and share validation, rate limiting, and error normalization from `lib/server/sarvam.ts`. The integrations cover 9 Sarvam product categories; translation and transliteration belong to the same category.
+The checkout has 18 route handlers under `app/api/`: 12 existing reading/reflection/dubbing routes and six private agent routes. Shared helpers provide validation, rate limiting and safe errors; private agent routes add owner authentication and signed session receipts. The established integrations cover 9 Sarvam product categories; translation and transliteration belong to the same category.
 
 | Route | Method | Sarvam Service / Model | Rate Limit | Purpose |
 |---|---|---|---|---|
@@ -179,6 +179,12 @@ All 12 backend routes live under `app/api/` and share validation, rate limiting,
 | `/api/reflection` | `POST` | Dictate | 12 / min | Cleans a short spoken reflection; accepts up to 4 MB and 30 seconds, with a 25-second UI limit |
 | `/api/dub` | `POST` | Content Studio dubbing | 2 / min | Converts a recorded reflection into one family language; preset voice, audio + SRT, no cloning |
 | `/api/dub/status` | `POST` | Content Studio export status | 30 / min | Verifies signed job receipts; exposes only completed, non-stale export links |
+| `/api/agents/access` | `GET` / `POST` / `DELETE` | Local owner access | Unlock: 5 / min | Check, unlock and lock private agent tools |
+| `/api/agents/voice/start` | `POST` | Voice Agents configuration | Shared start allowance | Validate page and issue a short-lived session lease |
+| `/api/agents/voice/[...path]` | `GET` | Samvaad runtime | 5 / min | Exchange the lease for a signed URL scoped to the configured agent |
+| `/api/agents/review` | `POST` | Existing private Cowork agent | 2 / min + shared allowance | Stream a source-linked review of explicitly selected material |
+| `/api/agents/review/status` | `POST` | Cowork conversation/artifacts | Read only | Recover an existing result without another generation |
+| `/api/agents/review/download` | `POST` | Cowork artifact download | 10 / min | Check file ownership before returning a temporary link |
 
 Empty or placeholder Q&A answers are rejected before speech playback. Invalid recall cards are filtered out; if none remain, the reader receives a retry error instead of saving junk cards. These guards do not guarantee model correctness or availability.
 
@@ -212,9 +218,9 @@ Any language below can be paired independently as the **book language** (`from`)
 
 | Control | Implementation |
 |---|---|
-| **Server-Only Credentials** | `SARVAM_API_KEY` is read exclusively in `lib/server/sarvam.ts` (enforced with `server-only`) and never serialized to the browser. |
+| **Server-Only Credentials** | `SARVAM_API_KEY` is read only by server integration code and never serialized to the browser. Private agent access uses an HttpOnly owner cookie and signed, session-bound receipts. |
 | **Input & Rate Guards** | Every route validates payload types, byte limits, and BCP-47 language codes (`isLang`), backed by per-IP rate limiting (`limit()`). |
-| **Ephemeral Media** | Page photos and voice clips are streamed to Sarvam APIs for inference and are never persisted on the server. |
+| **Ephemeral Media** | Page photos and voice clips are sent to Sarvam for inference without application-server persistence. Explicit agent sessions send selected page/context data to Sarvam; Cowork retains conversation history and generated artifacts in the private provider account. |
 | **Explicit AI Actions** | Recording a reflection sends audio and page vocabulary context to Dictate. Generating a guide sends the page and optional reflection to Token Factory. Explicitly creating a dub sends the original recording to Content Studio. API credentials remain server-only; temporary job receipts are stored in the tab session. |
 | **Local Reflections** | Notes are saved only when the reader presses Save reflection. IndexedDB storage is per browser: clearing browser data removes it, and cross-device synchronization is not provided. |
 | **Hardened HTTP Headers** | `next.config.ts` enforces `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `frame-ancestors 'none'`, and `Permissions-Policy: microphone=(self), camera=(self), geolocation=()`. |
@@ -235,7 +241,8 @@ Any language below can be paired independently as the **book language** (`from`)
 architecture:
   framework: Next.js 16.5.3 (App Router, Turbopack, Cache Components)
   ui: React 19.3.1, Tailwind CSS 4, Framer Motion, Three.js (@react-three/fiber)
-  ai_sdk: sarvamai ^1.1.25 (9 Sarvam product categories across 12 API routes)
+  ai_sdk: sarvamai ^1.1.25 (9 established product categories; private agent workflows in development)
+  agent_transport: Server REST proxy and browser-native WebSocket/Web Audio (no extra runtime dependency)
   persistence: Browser IndexedDB via idb-keyval (zero external database)
   deployment: Vercel (HTTPS required for mobile camera & microphone access)
 ```
@@ -255,6 +262,7 @@ app/
   api/                Routes: page, speak, listen, translate, word, ask, cards, grade, guide, reflection
 components/           3D Hero, Nav, Footer, HoldToTalk, ReadingStats, and landing motion sections
   ReadingReflection.tsx  Dictation, editable notes, evidence maps, citations, and recall saving
+  AgentStudyTools.tsx    Private teach-back, selected review inputs, recovery, and downloads
 lib/
   reading-guide.ts    Page-input and exact-quote/paragraph validation
   languages.ts        Supported language definitions and validators
@@ -263,6 +271,8 @@ lib/
 scripts/
   test-reading-features.mjs  Route and evidence-validation checks with mocked provider responses
 READING-FEATURES.md    Feature setup, privacy, limits, and verification steps
+AGENT-TOOLS.md         Private agent configuration, usage controls, and test status
+AGENT-SETUP.md         Provider setup and verification record
 ```
 
 ---
@@ -290,7 +300,18 @@ Scroll to **What did this page mean to you?** Record or type a reflection, save 
 
 Record a reflection, review the original audio, choose a different language, and select **Create translated audio + subtitles**. Content Studio dubs your spoken explanation using a preset voice; written edits do not change the recording. Download links appear only when their exports finish. Processing may take longer than a minute; use **Check status / refresh links** to continue without generating another paid job. Review the translation before sharing. [Setup, privacy and limits](DUBBING.md).
 
-The checkout now implements nine product categories. Voice Agents and Cowork are **not** claimed as integrated. A read-only Managed Agents request succeeded with the local key; that is not evidence of a Cowork workflow or points eligibility. Voice Agents still needs a configured agent and deployment details.
+### Private teach-back and reading reviews (experimental)
+
+After loading a page, **A conversation, then a plan** offers two owner-only workflows:
+
+- **Voice Agents teach-back:** explain the numbered page aloud, receive short questions and page-based corrections, and keep a readable conversation transcript. The browser client supports Stop, Mute, microphone cleanup and a 90-second session timer. Hindi, Marathi and English are configured; live website audio is still blocked by runtime authentication.
+- **Cowork reading review:** send the page and only the reflection, short conversation turns and saved recall items you select. Actual recorded recall grades are used; older cards without a grade are marked unknown. A brief text review is the default; Word document creation requires a separate checkbox. Signed receipts let you check the existing result and its files without regenerating.
+
+Cowork was configured with **Private / Only you** access, memory off, no connectors, search or schedules. Its provider playground generated a Word review whose downloaded OOXML content was inspected. This does not establish a successful live website generation or independently verified document layout.
+
+Tools stay disabled unless server environment variables and a private owner code are configured. The default allowance is four combined starts per UTC day **per server process**, with a one-minute cooldown per kind. This is an in-memory guard, not a distributed quota or billing cap. No page-load generation or automatic retries are used. See [AGENT-TOOLS.md](AGENT-TOOLS.md) for setup, privacy and limitations and [AGENT-SETUP.md](AGENT-SETUP.md) for provider verification.
+
+**Current blocker:** the configured key works for the existing APIs/Cowork reads but the Voice Agents runtime returned HTTP 401, “Invalid API key format.” Confirm a valid Voice Agents workspace key and committed runtime access before enabling this feature in production. No additional live agent tests were run after that failure.
 
 ### Validation
 
@@ -298,19 +319,22 @@ The checkout now implements nine product categories. Voice Agents and Cowork are
 node --experimental-strip-types --test lib/server/model-output.test.mjs
 node scripts/test-reading-features.mjs
 node scripts/test-dubbing.mjs
+node scripts/test-agent-tools.mjs
 npx tsc --noEmit --incremental false
 npm run lint
 npm run build
 ```
 
-The test commands cover 4 model-output regression tests, 20 reading-feature checks, and 44 dubbing checks. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
+The test commands cover **123 checks/tests**: 4 model-output regressions, 20 reading-feature checks, 44 dubbing checks and 55 private-agent checks. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
+
+Mocked browser checks also passed for private unlock, no automatic generation/microphone access, voice audio scheduling and Stop cleanup, selected review inputs, reload recovery without regeneration, microphone denial before session creation, mobile overflow and absence of browser runtime errors. A short live website voice attempt failed during authentication before audio connected; the subsequent live Cowork website generation remains unverified. Provider playground checks are recorded separately and do not replace end-to-end tests.
 
 On the development machine, the production build passed with a temporary worker-thread runtime setting because local loopback restrictions prevented normal Turbopack child-process communication. That setting was restored afterward and is not included in the project configuration. Re-run the build in your own deployment environment.
 
 ### Deploy on Vercel
 
 1. Import **`jaggudada333/Manan`** on [vercel.com](https://vercel.com) with the **Next.js** preset.
-2. Add **`SARVAM_API_KEY`** under **Project Settings → Environment Variables**.
+2. Add **`SARVAM_API_KEY`** under **Project Settings → Environment Variables**. Keep private agents disabled until their authentication and live tests pass; their additional server-only configuration is documented in [AGENT-TOOLS.md](AGENT-TOOLS.md).
 3. Click **Deploy** — mobile browsers require HTTPS for microphone and camera access, which Vercel provides automatically.
 
 ---

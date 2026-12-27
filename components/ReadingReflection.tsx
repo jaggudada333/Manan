@@ -8,6 +8,7 @@ import { Recorder } from "@/lib/client/voice";
 import type { LangCode } from "@/lib/languages";
 import type { ReadingGuide } from "@/lib/reading-guide";
 import { ReflectionDub } from "./ReflectionDub";
+import { AgentStudyTools } from "./AgentStudyTools";
 
 export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: { lines: string[]; from: LangCode; to: LangCode; book: string; onLocate: (i: number) => void; onBegin: () => void }) {
   const key = `manan:reflection:v1:${from}:${to}:${JSON.stringify(lines)}`;
@@ -20,6 +21,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: 
   const [status, setStatus] = useState("");
   const [kept, setKept] = useState(false);
   const [clip, setClip] = useState<Blob | null>(null);
+  const [agentBusy, setAgentBusy] = useState(false);
   const recorder = useRef<Recorder | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), started = useRef(0), mounted = useRef(true), starting = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -78,18 +80,19 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: 
   return <section className="rounded-2xl border border-maroon/25 bg-maroon/5 p-5" aria-label="Reflect and connect">
     <h2 className="font-serif text-2xl">What did this page mean to you?</h2>
     <p className="mt-2 text-sm text-muted">Speak your reflection, then connect it to the page&apos;s own words. Your notes stay in this browser when you save them.</p>
-    <button type="button" className={`${button} mt-4 ${live ? "bg-maroon text-paper" : ""}`} disabled={busy || !ready} onClick={record}>{live ? "Stop recording" : "Record a reflection"}</button>
+    <button type="button" className={`${button} mt-4 ${live ? "bg-maroon text-paper" : ""}`} disabled={busy || agentBusy || !ready} onClick={record}>{live ? "Stop recording" : "Record a reflection"}</button>
     <p className="mt-2 text-xs text-muted">Recording stops automatically after 25 seconds. Audio is sent to Sarvam Dictate; the page text is sent as vocabulary context.</p>
     <label className="mt-4 block text-sm" htmlFor="reading-reflection">Your reflection</label>
-    <textarea id="reading-reflection" value={note} maxLength={1800} disabled={busy || live || !ready} onChange={(e) => edit(e.target.value)} rows={3} className="mt-2 w-full rounded-xl border border-ink/20 bg-paper p-3" placeholder="I understood… I wonder… This connects to…" />
+    <textarea id="reading-reflection" value={note} maxLength={1800} disabled={busy || live || agentBusy || !ready} onChange={(e) => edit(e.target.value)} rows={3} className="mt-2 w-full rounded-xl border border-ink/20 bg-paper p-3" placeholder="I understood… I wonder… This connects to…" />
     <div className="mt-3 flex flex-wrap gap-2">
-      <button type="button" className={button} disabled={busy || live || !ready} onClick={save}>Save reflection</button>
-      <button type="button" className={`${button} bg-ink text-paper`} disabled={busy || live || !ready} onClick={generate}>{busy ? "Working…" : "Connect ideas to evidence"}</button>
+      <button type="button" className={button} disabled={busy || live || agentBusy || !ready} onClick={save}>Save reflection</button>
+      <button type="button" className={`${button} bg-ink text-paper`} disabled={busy || live || agentBusy || !ready} onClick={generate}>{busy ? "Working…" : "Connect ideas to evidence"}</button>
     </div>
     <p className="mt-2 text-xs text-muted">Generating the guide sends this page and your reflection to Sarvam Token Factory.</p>
     {status && <p role="status" className="mt-3 text-sm">{status}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-maroon">{error}</p>}
-    <ReflectionDub clip={clip} from={to} storageKey={key} disabled={busy || live || !ready} onBegin={onBegin} />
+    <ReflectionDub clip={clip} from={to} storageKey={key} disabled={busy || live || agentBusy || !ready} onBegin={onBegin} />
+    <AgentStudyTools lines={lines} to={to} book={book} note={note} storageKey={key} disabled={busy || live || !ready} onBegin={onBegin} onBusyChange={setAgentBusy} />
     {guide && <div className="mt-5 space-y-4">
       <h3 className="font-serif text-xl">An evidence map for your reading</h3>
       {guide.ideas.map((idea, i) => <div key={i} className="rounded-xl bg-paper p-4"><p>{idea.idea}</p><blockquote className="mt-2 border-l-2 border-maroon pl-3 font-deva">{idea.quote}</blockquote><button type="button" className="mt-2 text-sm text-maroon underline" onClick={() => onLocate(idea.paragraph - 1)}>Find paragraph {idea.paragraph}</button></div>)}
