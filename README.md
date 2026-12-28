@@ -29,17 +29,41 @@
 <img src="https://img.shields.io/badge/Languages-10_Indic_%2B_English-e0892b?style=flat-square&labelColor=23170f" alt="11 language choices including English" />
 <img src="https://img.shields.io/badge/Storage-IndexedDB_Local--First-23170f?style=flat-square" alt="Local-First" />
 
+
+<p>
+<a href="#start-with-a-real-page">Live walkthrough</a> ·
+<a href="#three-reading-situations-one-learning-loop">3 reading examples</a> ·
+<a href="#inside-manan">Inside Manan</a> ·
+<a href="#try-the-reading-loop">Try it</a> ·
+<a href="#how-it-works">How it works</a> ·
+<a href="#powered-by-sarvam-ai">Sarvam AI</a> ·
+<a href="#verified-results">Results</a> ·
+<a href="#run-manan-locally">Run locally</a>
+</p>
+
 </div>
 
 ---
 
-## Problem & Thesis
+## Start with a real page
 
-> *The book is in Marathi. The reader thinks in Hindi.*
+**The book is in Marathi. The reader thinks in Hindi.**
 
-Millions of readers across India own books in a language they speak fluently, yet read slowly. A single unfamiliar word breaks momentum when nobody is nearby to explain it, and the book goes back on the shelf. Even when a page is finished, most of its ideas fade within weeks.
+Manan helps a reader move from hearing a printed page to explaining it in their own words, checking that explanation against the source, and remembering it later. It is built for **Resolution 01: Read More Books** in the Sarvam Year-End Hackathon.
 
-**Manan** is a voice-first reading companion built for the **Sarvam Year-End Hackathon — Resolution 01: Read More Books**. It turns any printed page into an interactive, bilingual, spoken learning loop—with zero sign-up and local-first privacy.
+[Open Manan](https://manan-seven.vercel.app) · [Try the sample page](https://manan-seven.vercel.app/read) · [Reviewer walkthrough](REVIEWER-GUIDE.md)
+
+<a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="100%" alt="Manan landing page with its floating open book and Read any page, Remember it introduction" /></a>
+
+The core reading flow needs no sign-up. Choose the book and thinking languages, load the sample Marathi page, then follow **Your page, your next step**. Voice Agents and Cowork are separate, private owner-only tools; they are not required for the public reading loop.
+
+---
+
+## Why Manan Exists
+
+An unfamiliar word or a difficult paragraph can interrupt a reader's momentum, especially when the book and their preferred explanation language differ. Hearing a translation helps, but it does not show whether the reader understood or will remember the idea.
+
+Manan brings listening, personal explanation, source checking and later recall into the same page workflow.
 
 ### Who Manan Is Built For
 
@@ -50,7 +74,17 @@ Millions of readers across India own books in a language they speak fluently, ye
 
 ---
 
-## Philosophy: The Three-Stage Loop
+## Three Reading Situations, One Learning Loop
+
+These are example uses of implemented features, not results from a user study.
+
+| Situation | What the reader does | What Manan provides |
+|---|---|---|
+| **A student reading a Marathi textbook, thinking in Hindi** | Load a page, choose Both mode, and ask about a difficult sentence | Original and translated narration, word meanings, and page-grounded Q&A |
+| **A reader checking their own understanding** | Record or type an explanation, then select Connect ideas to evidence | An editable reflection, ideas linked to exact page quotes, and a jump back to the supporting paragraph |
+| **A reader returning to an idea later** | Keep a page or evidence-linked question, then answer aloud on Recall | Spoken-answer transcription, four-level feedback and a scheduled next review |
+
+### The three-stage approach
 
 Indian tradition frames deep learning in three stages. Manan maps each stage directly to a dedicated product workflow:
 
@@ -68,7 +102,106 @@ Quote matching verifies the cited text exists; it does **not** prove the AI's in
 
 ---
 
-## Try the complete reading loop
+## Inside Manan
+
+Real screenshots from Manan, with the newer reading, reflection, sharing and private study features shown below. Click any image to open it at full size. UI-only pages were captured from the current checkout; AI result screens reuse earlier real integration captures to avoid repeat paid generation. Images are cropped for readability, with no invented answers. [Capture notes](docs/screenshots/README.md).
+
+### 1. Read a page in the language you think in
+
+The actual sample-page reader, with the page photo beside extracted text, Book / Mine / Both controls, reading speed and the navigation to reflection, sharing and private study tools.
+
+<a href="docs/screenshots/reading.webp"><img src="docs/screenshots/reading.webp" width="100%" alt="Read a page in the language you think in" /></a>
+
+### 2. Understand a word without leaving the page
+
+Word Lens opens on ग्रंथपाल, showing its pronunciation and contextual meaning while the source paragraph stays visible. Spoken page questions and read-along practice are available from this reader.
+
+<a href="docs/screenshots/word-lens.webp"><img src="docs/screenshots/word-lens.webp" width="100%" alt="Understand a word without leaving the page" /></a>
+
+### 3. Explain the page in your own words
+
+Record a short reflection through Dictate or type one, edit the text, and save it in this browser. This capture shows a deliberately incomplete interpretation before checking it against the page.
+
+<a href="docs/screenshots/reflection.webp"><img src="docs/screenshots/reflection.webp" width="700" alt="Explain the page in your own words" /></a>
+
+### 4. Check ideas against exact page evidence
+
+A real Token Factory / Gemma response pairs ideas with Marathi quotations and Find paragraph links. The evidence map also offers a question to keep for later recall. This crop focuses on two complete cited ideas.
+
+<a href="docs/screenshots/evidence-map.webp"><img src="docs/screenshots/evidence-map.webp" width="700" alt="Check ideas against exact page evidence" /></a>
+
+### 5. Translate a recorded reflection for family
+
+A completed Content Studio flow shows the original recording, target language, ready translated audio and SRT subtitle links. This is an earlier integration capture with fixed OCR input and real Dictate / Content Studio calls; written edits do not change the recording.
+
+<a href="docs/screenshots/family-audio.webp"><img src="docs/screenshots/family-audio.webp" width="700" alt="Translate a recorded reflection for family" /></a>
+
+### 6. Talk the page through with Voice Agents · private
+
+The owner-only teach-back during a real connection, with agent audio received, Stop and Mute controls, and selected-input options for the next study review. The screenshot does not claim a completed human conversation.
+
+<a href="docs/screenshots/voice-teach-back.webp"><img src="docs/screenshots/voice-teach-back.webp" width="700" alt="Talk the page through with Voice Agents · private" /></a>
+
+### 7. Build a source-linked study review with Cowork · private
+
+A completed Cowork response uses the selected reflection, cites the page and corrects the idea that the library only stores books. Brief text is the default; Word generation is optional. The current UI also lets you save the completed review as text without another generation.
+
+<a href="docs/screenshots/cowork-review.webp"><img src="docs/screenshots/cowork-review.webp" width="700" alt="Build a source-linked study review with Cowork · private" /></a>
+
+### 8. Come back and recall it aloud
+
+A question saved from the evidence flow appears in the real Recall queue, ready for a spoken answer. Prism grades submitted answers and schedules the next review; this capture shows the question before grading.
+
+<a href="docs/screenshots/recall.webp"><img src="docs/screenshots/recall.webp" width="100%" alt="Come back and recall it aloud" /></a>
+
+### 9. Find the newer tools from the product site
+
+The current landing page explains reflections, evidence checking, family audio, Voice Agents and Cowork. Private tools are labelled directly in the UI.
+
+<a href="docs/screenshots/feature-overview.webp"><img src="docs/screenshots/feature-overview.webp" width="100%" alt="Find the newer tools from the product site" /></a>
+
+### 10. See who it is for and choose a language pair
+
+The Use Cases page now pairs reader scenarios with a reading-path panel, including where the private study tools fit.
+
+<a href="docs/screenshots/use-cases.webp"><img src="docs/screenshots/use-cases.webp" width="100%" alt="See who it is for and choose a language pair" /></a>
+
+### 11. Choose the book and thinking languages independently
+
+The language selector offers 10 Indic languages plus English and a direct route into the reader with the chosen pair.
+
+<a href="docs/screenshots/languages.webp"><img src="docs/screenshots/languages.webp" width="100%" alt="Choose the book and thinking languages independently" /></a>
+
+<details>
+<summary><b>Full capability descriptions</b></summary>
+
+1. **Page Capture & Layout Highlighting (`/read`):**
+   Upload or photograph any printed page (or click **Try a sample Marathi page**). `POST /api/page` submits the image to Sarvam Vision and polls `GET /api/page?job=...` until ordered text blocks and bounding boxes are ready. As Bulbul reads, the active paragraph highlights in sync on both the photo and the text pane.
+2. **Bridge Mode (`Book` · `Mine` · `Both`):**
+   Switch between hearing the page in its original language, in your thinking language, or in **Bridge Mode (`Both`)**, where each sentence is spoken in the book's language and immediately followed by its translation via **Sarvam Translate**.
+3. **Word Lens & Personal Word Bank:**
+   Tap any word on the page to trigger `POST /api/word`. Manan runs **Transliteration** (to Latin script) and **Sarvam 105B** in parallel to display pronunciation, contextual meaning, and base root form in your language—and automatically saves the word to your IndexedDB word bank for later recall.
+4. **Page-Grounded Spoken Q&A:**
+   Hold the microphone button (`HoldToTalk`) and ask a question out loud. **Saaras** transcribes your speech, **Sarvam 105B** answers strictly from the current page's lines (highlighting the supporting paragraph), and **Bulbul** speaks the answer back. If the answer is not on the page, Manan explicitly says so instead of guessing.
+5. **Read-Along Coach & Fluency Meter:**
+   Read any paragraph aloud yourself. **Saaras** transcribes your reading, `lib/client/align.ts` aligns spoken words against the printed text to mark skipped or stumbled words, and Manan computes **correct words per minute (WPM)**—charting your daily best across the past week alongside your 10-page daily reading streak.
+6. **Spaced Recall Graded by Sarvam Prism (`/recall`):**
+   Press **Keep this page** to generate 2–3 idea cards via `POST /api/cards`. On `/recall`, answer both idea cards and saved Word Bank cards out loud. **Sarvam Prism** (`POST /api/grade`) evaluates comprehension on a 4-level scale (`Not this time`, `A little`, `Mostly there`, `Got it`) and schedules the next review interval.
+7. **Send to Family:**
+   Combines the passage's spoken audio into a single downloadable file in the listener's language for two-tap sharing on WhatsApp.
+8. **Spoken Reading Reflections — Dictate:**
+   Click **Record a reflection** after scanning a page. Recording stops automatically at 25 seconds. Dictate cleans the speech using the page as vocabulary context; the result remains editable. If cleaning degrades to a raw transcript, the UI says so. **Save reflection** stores the note locally, keyed to the page text and language pair, so it can be restored when the same page is loaded again. Typing a reflection is also supported.
+9. **Evidence Maps & Personal Recall — Token Factory / Gemma 4:**
+   Click **Connect ideas to evidence** to generate up to three ideas and one recall question in your thinking language, informed by your optional reflection. Each item must quote the numbered page exactly, allowing whitespace differences. Missing, invented or out-of-range citations and placeholder answers are rejected. Jump to the supporting paragraph, reveal the answer when ready, and keep the question for next-day recall. Editing the reflection clears the generated guide so it cannot silently retain stale context.
+
+10. **Translated reflection audio — Content Studio:** Explicitly create translated audio and SRT subtitles from a recorded reflection using a preset voice. Check an existing job without generating again. Written edits do not alter the original recording. [Details](DUBBING.md).
+11. **Private study tools — Voice Agents and Cowork:** Run a short page-based teach-back with a readable transcript, or request a source-linked review of material you select. Brief text is the default; save it locally without another generation. Word generation is optional. Both tools require owner access and provider configuration. [Details](AGENT-TOOLS.md).
+
+</details>
+
+---
+
+## Try the Reading Loop
 
 1. Open `/read`, select the book and thinking languages, then load your own page or the sample. The **Your page, your next step** navigation takes you directly to listening, reflection, translated reflection audio or private study tools. Opening these sections does not start inference.
 2. Listen in Both mode or tap a word. Type or record a reflection, then choose **Connect ideas to evidence**. Inspect the exact quotation and use **Find paragraph** before accepting an interpretation.
@@ -81,7 +214,7 @@ See [REVIEWER-GUIDE.md](REVIEWER-GUIDE.md) for a reproducible walkthrough, evide
 
 ---
 
-## System Architecture
+## How It Works
 
 ```mermaid
 flowchart LR
@@ -130,35 +263,64 @@ flowchart LR
   UI --> GuideAPI --> Gemma
   Mic --> ReflectionAPI --> Dictate
   Mic --> DubAPI --> Studio
+  UI --> Owner["Owner access gate"]
+  Owner --> Voice["Private Voice Agents teach-back"]
+  Owner --> Cowork["Private Cowork study review"]
   UI <--> IDB
 ```
 
+<details>
+<summary><b>Technical stack and repository layout</b></summary>
+
+### Tech stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,threejs,nodejs,vercel&theme=dark" alt="Tech Stack" />
+
+</div>
+
+```yaml
+architecture:
+  framework: Next.js 16.5.3 (App Router, Turbopack, Cache Components)
+  ui: React 19.3.1, Tailwind CSS 4, Framer Motion, Three.js (@react-three/fiber)
+  ai_sdk: sarvamai ^1.1.25 (11 product categories, including two private experimental agent workflows)
+  agent_transport: Server REST proxy and browser-native WebSocket/Web Audio (no extra runtime dependency)
+  persistence: Browser IndexedDB via idb-keyval (zero external database)
+  deployment: Vercel (HTTPS required for mobile camera & microphone access)
+```
+
+### Repository layout
+
+```text
+app/
+  page.tsx            Editorial landing page with 3D open-book hero
+  read/page.tsx       Capture, listen, Bridge, Word Lens, Q&A, coaching, reflections, and evidence maps
+  recall/page.tsx     Spaced spoken recall graded by Sarvam Prism, streak, and WPM fluency chart
+  languages/page.tsx  Searchable language-pair selector
+  use-cases/page.tsx  Reader profiles and everyday scenarios
+  help/page.tsx       Frequently asked questions and privacy details
+  api/                Routes: page, speak, listen, translate, word, ask, cards, grade, guide, reflection
+components/           3D Hero, Nav, Footer, HoldToTalk, ReadingStats, and landing motion sections
+  ReadingReflection.tsx  Dictation, editable notes, evidence maps, citations, and recall saving
+  AgentStudyTools.tsx    Private teach-back, selected review inputs, recovery, and downloads
+lib/
+  reading-guide.ts    Page-input and exact-quote/paragraph validation
+  languages.ts        Supported language definitions and validators
+  server/sarvam.ts    Server-only Sarvam client, rate limiter, and error handling
+  client/             Audio playback, voice recording, word alignment, IndexedDB store, and sample page
+scripts/
+  test-reading-features.mjs  Route and evidence-validation checks with mocked provider responses
+READING-FEATURES.md    Feature setup, privacy, limits, and verification steps
+AGENT-TOOLS.md         Private agent configuration, usage controls, and test status
+AGENT-SETUP.md         Provider setup and verification record
+```
+
+</details>
+
 ---
 
-## Deep-Dive: Core Capabilities
-
-1. **Page Capture & Layout Highlighting (`/read`):**
-   Upload or photograph any printed page (or click **Try a sample Marathi page**). `POST /api/page` submits the image to Sarvam Vision and polls `GET /api/page?job=...` until ordered text blocks and bounding boxes are ready. As Bulbul reads, the active paragraph highlights in sync on both the photo and the text pane.
-2. **Bridge Mode (`Book` · `Mine` · `Both`):**
-   Switch between hearing the page in its original language, in your thinking language, or in **Bridge Mode (`Both`)**, where each sentence is spoken in the book's language and immediately followed by its translation via **Sarvam Translate**.
-3. **Word Lens & Personal Word Bank:**
-   Tap any word on the page to trigger `POST /api/word`. Manan runs **Transliteration** (to Latin script) and **Sarvam 105B** in parallel to display pronunciation, contextual meaning, and base root form in your language—and automatically saves the word to your IndexedDB word bank for later recall.
-4. **Page-Grounded Spoken Q&A:**
-   Hold the microphone button (`HoldToTalk`) and ask a question out loud. **Saaras** transcribes your speech, **Sarvam 105B** answers strictly from the current page's lines (highlighting the supporting paragraph), and **Bulbul** speaks the answer back. If the answer is not on the page, Manan explicitly says so instead of guessing.
-5. **Read-Along Coach & Fluency Meter:**
-   Read any paragraph aloud yourself. **Saaras** transcribes your reading, `lib/client/align.ts` aligns spoken words against the printed text to mark skipped or stumbled words, and Manan computes **correct words per minute (WPM)**—charting your daily best across the past week alongside your 10-page daily reading streak.
-6. **Spaced Recall Graded by Sarvam Prism (`/recall`):**
-   Press **Keep this page** to generate 2–3 idea cards via `POST /api/cards`. On `/recall`, answer both idea cards and saved Word Bank cards out loud. **Sarvam Prism** (`POST /api/grade`) evaluates comprehension on a 4-level scale (`Not this time`, `A little`, `Mostly there`, `Got it`) and schedules the next review interval.
-7. **Send to Family:**
-   Combines the passage's spoken audio into a single downloadable file in the listener's language for two-tap sharing on WhatsApp.
-8. **Spoken Reading Reflections — Dictate:**
-   Click **Record a reflection** after scanning a page. Recording stops automatically at 25 seconds. Dictate cleans the speech using the page as vocabulary context; the result remains editable. If cleaning degrades to a raw transcript, the UI says so. **Save reflection** stores the note locally, keyed to the page text and language pair, so it can be restored when the same page is loaded again. Typing a reflection is also supported.
-9. **Evidence Maps & Personal Recall — Token Factory / Gemma 4:**
-   Click **Connect ideas to evidence** to generate up to three ideas and one recall question in your thinking language, informed by your optional reflection. Each item must quote the numbered page exactly, allowing whitespace differences. Missing, invented or out-of-range citations and placeholder answers are rejected. Jump to the supporting paragraph, reveal the answer when ready, and keep the question for next-day recall. Editing the reflection clears the generated guide so it cannot silently retain stale context.
-
----
-
-## Sarvam products used
+## Powered by Sarvam AI
 
 | Product category | Working feature |
 |---|---|
@@ -176,7 +338,8 @@ flowchart LR
 
 This checkout integrates **11 product categories**, including the **private, experimental Voice Agents and Cowork workflows** described below. Their handlers, mocked browser flows and short live website checks pass: Voice Agents received audio and stopped cleanly; Cowork generated a brief source-linked review, recovered it after reload and served an existing document download. These remain owner-only experimental workflows; human microphone quality, live barge-in and every configured language have not been verified. Product counts do not guarantee hackathon points. The public app reflects the last deployed revision.
 
-## Sarvam AI API Reference
+<details>
+<summary><b>API route reference</b></summary>
 
 The checkout has 18 route handlers under `app/api/`: 12 existing reading/reflection/dubbing routes and six private agent routes. Shared helpers provide validation, rate limiting and safe errors; private agent routes add owner authentication and signed session receipts. The integrations cover 11 Sarvam product categories, including two private agent workflows; translation and transliteration belong to the same category.
 
@@ -202,6 +365,58 @@ The checkout has 18 route handlers under `app/api/`: 12 existing reading/reflect
 | `/api/agents/review/download` | `POST` | Cowork artifact download | 10 / min | Check file ownership before returning a temporary link |
 
 Empty or placeholder Q&A answers are rejected before speech playback. Invalid recall cards are filtered out; if none remain, the reader receives a retry error instead of saving junk cards. These guards do not guarantee model correctness or availability.
+
+</details>
+
+---
+
+## Verified Results
+
+These are previously recorded checks for this checkout, not fresh runs performed for this README update. Mocked provider checks validate implementation behaviour; they do not establish learning gains or live model quality.
+
+| Area | Recorded evidence | Source |
+|---|---|---|
+| Model-output validation | 4 regression tests | [Model tests](lib/server/model-output.test.mjs) |
+| Reading and evidence features | 20 checks | [Reading checks](scripts/test-reading-features.mjs) |
+| Reflection dubbing | 44 checks | [Dubbing checks](scripts/test-dubbing.mjs) |
+| Private agent controls | 59 checks | [Agent checks](scripts/test-agent-tools.mjs) |
+| Browser and provider checks | Reading/reflection/recall flow, short voice audio connection and Stop cleanup, Cowork brief review and recovery | [Reviewer guide](REVIEWER-GUIDE.md), [agent verification](AGENT-SETUP.md) |
+
+<details>
+<summary><b>Reproduce checks and read the verification limits</b></summary>
+
+### Verification commands
+
+```bash
+node --experimental-strip-types --test lib/server/model-output.test.mjs
+node scripts/test-reading-features.mjs
+node scripts/test-dubbing.mjs
+node scripts/test-agent-tools.mjs
+npx tsc --noEmit --incremental false
+npm run lint
+npm run build
+```
+
+The test commands cover **127 checks/tests**: 4 model-output regressions, 20 reading-feature checks, 44 dubbing checks and 59 private-agent checks. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
+
+Mocked browser checks also passed for private unlock, no automatic generation/microphone access, voice audio scheduling and Stop cleanup, selected review inputs, reload recovery without regeneration, microphone denial before session creation, mobile overflow and absence of browser runtime errors. After separating the Voice Agents key and correcting Cowork runtime routing, a short live voice connection passed with audio received and microphone cleanup. One brief Cowork website generation passed; its actual response cited P1/P2, corrected the morning misconception, distinguished an observed count from a borrowing policy and separated questions from answers. Its history contained zero tool-call parts. Reload recovered the same review, and the live download handler retrieved an existing DOCX without generating another document. Provider playground checks are recorded separately and do not replace end-to-end tests.
+
+On the development machine, the production build passed with a temporary worker-thread runtime setting because local loopback restrictions prevented normal Turbopack child-process communication. That setting was restored afterward and is not included in the project configuration. Re-run the build in your own deployment environment.
+
+</details>
+
+---
+
+## Privacy, Safety & Honest Limits
+
+- **Local reading data:** Cards, saved reflections and reading statistics use browser IndexedDB. Clearing browser data removes them; cross-device sync is not provided.
+- **Explicit provider calls:** AI actions send the relevant page, audio or selected study material to Sarvam. Cowork retains private conversations and artifacts in the provider account.
+- **Server-only credentials:** Keys stay in server environment variables. Private tools use an owner access code and signed session receipts.
+- **Check the source:** Exact-quote validation confirms cited text exists, not that an interpretation is correct. Readers should inspect the supporting paragraph.
+- **Prototype scope:** The main flow works with the current page. It is not yet a complete multi-page book library with cross-device reading progress.
+- **Private experiments:** Voice Agents and Cowork need configured access. Human microphone quality, live interruption and every configured language have not been comprehensively tested.
+- **Usage limits:** The private tools' daily start guard is per server process, not a distributed quota or a billing cap. Provider credits and access are still required.
+- **Evidence limits:** No user study or measured learning improvement is claimed. The live site may differ from this checkout until redeployed.
 
 <details>
 <summary><b>Supported Language Choices (10 Indic Languages + English)</b></summary>
@@ -244,68 +459,22 @@ Any language below can be paired independently as the **book language** (`from`)
 
 ---
 
-## Tech Stack
+## Run Manan Locally
 
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,threejs,nodejs,vercel&theme=dark" alt="Tech Stack" />
-
-</div>
-
-```yaml
-architecture:
-  framework: Next.js 16.5.3 (App Router, Turbopack, Cache Components)
-  ui: React 19.3.1, Tailwind CSS 4, Framer Motion, Three.js (@react-three/fiber)
-  ai_sdk: sarvamai ^1.1.25 (11 product categories, including two private experimental agent workflows)
-  agent_transport: Server REST proxy and browser-native WebSocket/Web Audio (no extra runtime dependency)
-  persistence: Browser IndexedDB via idb-keyval (zero external database)
-  deployment: Vercel (HTTPS required for mobile camera & microphone access)
-```
-
----
-
-## Project Layout
-
-```text
-app/
-  page.tsx            Editorial landing page with 3D open-book hero
-  read/page.tsx       Capture, listen, Bridge, Word Lens, Q&A, coaching, reflections, and evidence maps
-  recall/page.tsx     Spaced spoken recall graded by Sarvam Prism, streak, and WPM fluency chart
-  languages/page.tsx  Searchable language-pair selector
-  use-cases/page.tsx  Reader profiles and everyday scenarios
-  help/page.tsx       Frequently asked questions and privacy details
-  api/                Routes: page, speak, listen, translate, word, ask, cards, grade, guide, reflection
-components/           3D Hero, Nav, Footer, HoldToTalk, ReadingStats, and landing motion sections
-  ReadingReflection.tsx  Dictation, editable notes, evidence maps, citations, and recall saving
-  AgentStudyTools.tsx    Private teach-back, selected review inputs, recovery, and downloads
-lib/
-  reading-guide.ts    Page-input and exact-quote/paragraph validation
-  languages.ts        Supported language definitions and validators
-  server/sarvam.ts    Server-only Sarvam client, rate limiter, and error handling
-  client/             Audio playback, voice recording, word alignment, IndexedDB store, and sample page
-scripts/
-  test-reading-features.mjs  Route and evidence-validation checks with mocked provider responses
-READING-FEATURES.md    Feature setup, privacy, limits, and verification steps
-AGENT-TOOLS.md         Private agent configuration, usage controls, and test status
-AGENT-SETUP.md         Provider setup and verification record
-```
-
----
-
-## Local Setup & Deployment
-
-### Run Locally
+### Quick start
 
 Requires **Node.js 20+** and a Sarvam API key. The SDK's Dictate API and Token Factory's `gemma4` model must be enabled for the account, with sufficient credits. The strip-types test command below requires a newer Node release that supports that flag; the development environment used Node.js 24. No extra key or dependency is required for these features. Content Studio dubbing also uses this key, subject to account access and credits. `DUBBING_TOKEN_SECRET` is an optional dedicated server-only secret for job receipts; otherwise the existing API key is used with a separate signing domain.
 
-```bash
+```powershell
 git clone https://github.com/jaggudada333/Manan.git
 cd Manan
 npm install
-cp .env.example .env.local
+Copy-Item .env.example .env.local
 # Add your key to .env.local: SARVAM_API_KEY=your_key_here
 npm run dev
 ```
+
+On macOS/Linux, use `cp .env.example .env.local` instead of `Copy-Item`. Keep `.env.local` private.
 
 Open `http://localhost:3000/read` and click **Try a sample Marathi page** to test the entire flow without a physical book.
 
@@ -314,6 +483,9 @@ Scroll to **What did this page mean to you?** Record or type a reflection, save 
 ### Share a reflection with family
 
 Record a reflection, review the original audio, choose a different language, and select **Create translated audio + subtitles**. Content Studio dubs your spoken explanation using a preset voice; written edits do not change the recording. Download links appear only when their exports finish. Processing may take longer than a minute; use **Check status / refresh links** to continue without generating another paid job. Review the translation before sharing. [Setup, privacy and limits](DUBBING.md).
+
+<details>
+<summary><b>Optional: private Voice Agents and Cowork setup</b></summary>
 
 ### Private teach-back and reading reviews (experimental)
 
@@ -328,23 +500,8 @@ Tools stay disabled unless server environment variables and a private owner code
 
 **Authentication and runtime:** Voice Agents requires its own server-only `SARVAM_VOICE_API_KEY` from Indus workspace settings; the general key caused the earlier 401. The new workspace key returned HTTP 200 and a live browser audio check passed. Cowork uses its native conversation runtime: forcing `X-Panja-Origin: managed_agents` incorrectly returned `AGENT_NOT_DEPLOYED` for this Cowork-created agent. That header was removed; the existing private agent now works without creating a substitute Managed Agent or changing public sharing.
 
-### Validation
 
-```bash
-node --experimental-strip-types --test lib/server/model-output.test.mjs
-node scripts/test-reading-features.mjs
-node scripts/test-dubbing.mjs
-node scripts/test-agent-tools.mjs
-npx tsc --noEmit --incremental false
-npm run lint
-npm run build
-```
-
-The test commands cover **127 checks/tests**: 4 model-output regressions, 20 reading-feature checks, 44 dubbing checks and 59 private-agent checks. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
-
-Mocked browser checks also passed for private unlock, no automatic generation/microphone access, voice audio scheduling and Stop cleanup, selected review inputs, reload recovery without regeneration, microphone denial before session creation, mobile overflow and absence of browser runtime errors. After separating the Voice Agents key and correcting Cowork runtime routing, a short live voice connection passed with audio received and microphone cleanup. One brief Cowork website generation passed; its actual response cited P1/P2, corrected the morning misconception, distinguished an observed count from a borrowing policy and separated questions from answers. Its history contained zero tool-call parts. Reload recovered the same review, and the live download handler retrieved an existing DOCX without generating another document. Provider playground checks are recorded separately and do not replace end-to-end tests.
-
-On the development machine, the production build passed with a temporary worker-thread runtime setting because local loopback restrictions prevented normal Turbopack child-process communication. That setting was restored afterward and is not included in the project configuration. Re-run the build in your own deployment environment.
+</details>
 
 ### Deploy on Vercel
 
