@@ -5,8 +5,8 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url),db=new Map();let writes=Promise.resolve();
-const idb={get:async k=>structuredClone(db.get(k)),set:async(k,v)=>{db.set(k,structuredClone(v))},update:(k,fn)=>{const job=writes.then(()=>{const next=fn(structuredClone(db.get(k)));db.set(k,structuredClone(next))});writes=job.catch(()=>{});return job;}};
-const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const m={exports:{}};cache.set(file,m.exports);const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(js,{module:m,exports:m.exports,crypto,Blob,Date,require:n=>n==='idb-keyval'?idb:n.startsWith('.')?load(path.resolve(path.dirname(file),n)+'.ts'):n.startsWith('@/')?load(n.slice(2)+'.ts'):req(n)});return m.exports}
+const idb={get:async k=>structuredClone(db.get(k)),set:async(k,v)=>{db.set(k,structuredClone(v))},del:async k=>{db.delete(k)},keys:async()=>Array.from(db.keys()),entries:async()=>Array.from(db.entries()).map(([k,v])=>[k,structuredClone(v)]),update:(k,fn)=>{const job=writes.then(()=>{const next=fn(structuredClone(db.get(k)));db.set(k,structuredClone(next))});writes=job.catch(()=>{});return job;}};
+const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const m={exports:{}};cache.set(file,m.exports);const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(js,{module:m,exports:m.exports,crypto,Blob,Date,FileReader:globalThis.FileReader,atob,require:n=>n==='idb-keyval'?idb:n.startsWith('.')?load(path.resolve(path.dirname(file),n)+'.ts'):n.startsWith('@/')?load(n.slice(2)+'.ts'):req(n)});return m.exports}
 const lib=load('lib/client/library.ts'),store=load('lib/client/store.ts');let count=0;const check=(fn)=>{fn();count++};
 const blocks=[{id:'p1',text:'Children come in the morning.',box:[0,.1,1,.2]}];
 const first=await lib.addPage(null,'Reader','mr-IN','hi-IN',new Blob(['photo']),blocks);
@@ -34,4 +34,24 @@ await Promise.all([store.addWord(word),store.addWord(word)]);check(()=>assert.eq
 const beforeWords=db.get('manan:cards').length;await store.addWord({...word,to:'en-IN'});check(()=>assert.equal(db.get('manan:cards').length,beforeWords+1));
 const target=(await store.loadCards()).find(c=>c.sourceRevision===2&&c.kind!=='word');await Promise.all([store.review(target.id,3),store.addCards([{...current,q:'Another question?'}])]);
 check(()=>assert(db.get('manan:cards').some(c=>c.q==='Another question?')));check(()=>assert.equal(db.get('manan:cards').find(c=>c.id===target.id).lastReview.level,3));
+const renamed=await lib.renameBook(first.book.id,'My renamed reader');
+check(()=>assert.equal(renamed.title,'My renamed reader'));
+const unrelated=await lib.addPage(null,'Unrelated','en-IN','en-IN',new Blob(['other']),blocks);
+await lib.deletePage(first.book.id,first.page.id);
+check(()=>assert.equal(db.get(lib.LIBRARY_KEY).length,2));
+check(()=>assert.equal(db.get(lib.LIBRARY_KEY).find(b=>b.id===first.book.id).pages.length,2));
+check(()=>assert.equal(db.get(lib.LIBRARY_KEY).some(b=>b.id===unrelated.book.id),true));
+await lib.deleteBook(unrelated.book.id);
+check(()=>assert.equal(db.get(lib.LIBRARY_KEY).some(b=>b.id===unrelated.book.id),false));
+globalThis.FileReader=class {readAsDataURL(blob){blob.arrayBuffer().then(buf=>{this.result=`data:${blob.type||'application/octet-stream'};base64,${Buffer.from(buf).toString('base64')}`;this.onload?.()})}};
+const backup=load('lib/client/backup.ts');
+check(()=>assert.throws(()=>backup.validateBackup({schema:'wrong',version:1,items:[]}),/not a Manan/));
+check(()=>assert.throws(()=>backup.validateBackup({schema:'manan-local-backup',version:2,items:[]}),/not supported/));
+check(()=>assert.equal(backup.validateBackup({schema:'manan-local-backup',version:1,created:1,items:[{key:'manan:cards',type:'json',value:[]}]}).version,1));
+const exported=JSON.parse(await backup.backupJson());
+check(()=>assert.equal(exported.schema,'manan-local-backup'));
+check(()=>assert.equal(exported.version,1));
+await backup.replaceBackup(exported);
+check(()=>assert(Array.isArray(db.get(lib.LIBRARY_KEY))));
+await assert.rejects(backup.mergeBackup(exported),/conflicts with your library/);count++;
 console.log(`PASS: ${count} library/source-revision checks; no network or provider calls.`);

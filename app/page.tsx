@@ -11,15 +11,15 @@ import { WordRain } from "@/components/WordRain";
 const PITCH = [
   {
     title: "The problem",
-    body: "Millions of Indians own books in a language they speak but read slowly. One hard word, no one to ask, and the book goes back on the shelf. What does get read is mostly forgotten within weeks.",
+    body: "A printed page can become difficult when the book is in one language and your explanation language is another. One hard word can interrupt reading.",
   },
   {
     title: "What Manan does",
-    body: "Snap a page. Manan reads it aloud line by line, explains hard words in the language you think in, answers questions you ask out loud, and asks about the ideas again before you forget them.",
+    body: "Read or photograph a page, hear it, explain it in your words, check exact source quotations and save a question for later spoken recall.",
   },
   {
     title: "Who it is for",
-    body: "Students with regional-language textbooks, grandparents with old favourites, parents reading with their children, and anyone with a shelf of books in a language they read slowly.",
+    body: "The first audience is students reading Marathi material who prefer explanations in Hindi. It also supports other saved language pairs and readers who prefer audio.",
   },
 ];
 
@@ -49,7 +49,7 @@ export default function Home() {
             Remember it.
           </h1>
           <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink/70">
-            Manan reads books in 11 Indian languages aloud, answers your questions about them, and makes sure you still remember them next month.
+            Read a page in its language, explain it in your own words and check the answer against exact source text. The sample starts only when you choose it.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
             <Link href="/read" className="rounded-full bg-ink px-6 py-3.5 text-[15px] font-medium text-paper hover:bg-maroon">
@@ -86,6 +86,17 @@ export default function Home() {
             </span>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="journey-heading" className="px-6 py-24 md:px-12">
+        <p className="label text-maroon">One page, one reading journey</p>
+        <h2 id="journey-heading" className="display mt-5 text-[clamp(2.5rem,5vw,4.5rem)]">Read → Explain → Review</h2>
+        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-ink/15 bg-ink/15 md:grid-cols-3">
+          <article className="bg-paper p-7"><p className="label text-maroon">Read</p><h3 className="mt-4 font-serif text-2xl">Hear the printed line</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Check the extracted paragraph, listen in Marathi or Hindi and tap a word to see it in context.</p></article>
+          <article className="bg-paper p-7"><p className="label text-maroon">Explain</p><h3 className="mt-4 font-serif text-2xl">Write your own meaning</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Example: “The librarian helps children choose stories.” Manan connects that reflection to exact source quotations.</p></article>
+          <article className="bg-paper p-7"><p className="label text-maroon">Review</p><h3 className="mt-4 font-serif text-2xl">Keep one question</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Example: “Who helps the children choose a story?” Answer aloud later. The result is recorded as feedback, not a certification.</p></article>
+        </div>
+        <p className="mt-5 text-sm text-ink/60">The Marathi sample appears only after “Try a sample page” is selected. No provider request is made while this page is displayed.</p>
       </section>
 
       <ScriptTunnel />

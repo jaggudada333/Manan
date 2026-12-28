@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:library": "node scripts/test-library.mjs",
+    "test:dubbing": "node scripts/test-dubbing.mjs",
+    "test:reading": "node scripts/test-reading-features.mjs",
+    "test:journey": "node scripts/test-reading-journey.cjs",
+    "test:compatibility": "node scripts/test-reading-compatibility.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

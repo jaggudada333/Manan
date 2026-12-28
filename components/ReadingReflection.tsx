@@ -22,16 +22,19 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin, st
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [kept, setKept] = useState(false);
+  const [revisedNote, setRevisedNote] = useState("");
+  const [revisionStatus, setRevisionStatus] = useState("");
   const [clip, setClip] = useState<Blob | null>(null);
   const [dubBusy, setDubBusy] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
   const recorder = useRef<Recorder | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), started = useRef(0), mounted = useRef(true), starting = useRef(false);
   useEffect(() => {
     mounted.current = true;
-    Promise.all([get(key), get(`${key}:guide`), get(`${key}:clip`), loadCards(), storageKey ? get(legacyKey) : Promise.resolve(null)]).then(([value, savedGuide, savedClip, cards, previousNote]) => {
+    Promise.all([get(key), get(`${key}:guide`), get(`${key}:clip`), loadCards(), storageKey ? get(legacyKey) : Promise.resolve(null), get(`${key}:revision`)]).then(([value, savedGuide, savedClip, cards, previousNote, savedRevision]) => {
       if (!mounted.current) return;
       if (typeof value === "string") setNote(value);
       if (typeof previousNote === "string") setLegacyNote(previousNote);
+      if (typeof savedRevision === "string") setRevisedNote(savedRevision);
       const cached = savedGuide as { note?: string; guide?: unknown } | undefined;
       if (cached?.note === (typeof value === "string" ? value : "")) {
         const valid = readingGuide(cached.guide, lines);
@@ -92,6 +95,18 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin, st
     catch { if (mounted.current) setError("Could not save the recall question. Please try again."); }
     finally { if (mounted.current) setBusy(false); }
   }
+  async function saveRevision() {
+    setBusy(true);
+    setError(null);
+    try {
+      await set(`${key}:revision`, revisedNote);
+      if (mounted.current) setRevisionStatus("Revised explanation saved separately from your original reflection.");
+    } catch {
+      if (mounted.current) setError("Could not save the revised explanation.");
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  }
   const button = "rounded-full border border-ink/20 px-4 py-2 text-sm hover:border-maroon disabled:opacity-50";
   return <section id="page-reflection" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-maroon/25 bg-maroon/5 p-5" aria-label="Reflect and connect">
     <h2 className="font-serif text-2xl">What did this page mean to you?</h2>
@@ -118,6 +133,14 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin, st
       <div className="rounded-xl bg-ink p-4 text-paper"><p className="text-sm text-paper/70">Try answering without looking</p><p className="mt-2 font-serif text-xl">{guide.recall.q}</p><details className="mt-3"><summary className="cursor-pointer">Check the answer and evidence</summary><p className="mt-2">{guide.recall.a}</p><blockquote className="mt-2 border-l-2 border-saffron pl-3 font-deva">{guide.recall.quote}</blockquote><button type="button" className="mt-2 text-sm text-saffron underline" onClick={() => onLocate(guide.recall.paragraph - 1)}>Find paragraph {guide.recall.paragraph}</button></details></div>
       <button type="button" disabled={busy || kept} className={button} onClick={keep}>{kept ? "Kept for tomorrow’s recall" : "Keep this recall question"}</button>
       <p className="text-xs text-muted">Quotes are checked against the page. Interpretations are AI-generated; compare them with the evidence.</p>
+      <div className="rounded-xl border border-ink/15 p-4">
+        <h4 className="font-serif text-lg">After checking the evidence</h4>
+        <p className="mt-2 text-xs text-muted">Write a revised explanation separately. Manan does not claim that the revision is more accurate.</p>
+        <label className="sr-only" htmlFor="revised-reflection">Revised explanation</label>
+        <textarea id="revised-reflection" value={revisedNote} maxLength={1800} disabled={busy || live} onChange={(event) => setRevisedNote(event.target.value)} rows={3} className="mt-3 w-full rounded-xl border border-ink/20 bg-paper p-3" placeholder="After checking the source, I would explain it as…" />
+        <button type="button" disabled={busy || live || !revisedNote.trim()} className={`${button} mt-3`} onClick={saveRevision}>Save revised explanation</button>
+        {revisionStatus && <p role="status" className="mt-2 text-xs text-muted">{revisionStatus}</p>}
+      </div>
     </div>}
   </section>;
 }

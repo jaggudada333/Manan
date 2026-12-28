@@ -212,6 +212,14 @@ The language selector offers 10 Indic languages plus English and a direct route 
 
 Private agent tools need an owner access code and configured provider access. Do not publish that code in this README or give judges your API keys. Demonstrate these flows in the video or a supervised walkthrough; public readers can exercise the core reading/reflection/recall flow without unlocking them.
 
+### Your books and local backups
+
+Open **Your books** to resume a saved page, rename a book or delete a page or book. Deletion asks for confirmation and also removes associated local recall cards and page-reflection keys. It does not delete a provider-side private agent conversation.
+
+**Export backup** downloads a versioned JSON backup containing books, saved photos, current and original text, language pairs, source revisions, reading progress, reflections, evidence guides, vocabulary cards, recall schedules and review history. Recorded reflection clips are saved locally and included by this browser when the browser can read the stored blob; the backup UI explicitly excludes API keys, owner codes, authentication cookies, signed provider receipts and temporary URLs.
+
+**Restore backup** validates file size and supported schema before writing. Merge preserves existing books and rejects conflicting IDs; Replace asks for confirmation before removing the current Manan local data. A malformed or unsupported file leaves the library unchanged.
+
 See [REVIEWER-GUIDE.md](REVIEWER-GUIDE.md) for a reproducible walkthrough, evidence and current limitations. There are no claimed user-study results or guaranteed learning gains.
 
 ---

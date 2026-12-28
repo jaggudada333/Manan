@@ -12,6 +12,7 @@ export function Mark({ className = "" }: { className?: string }) {
 
 const LINKS = [
   ["/read", "Read"],
+  ["/books", "Your books"],
   ["/recall", "Recall"],
   ["/use-cases", "Use cases"],
   ["/languages", "Languages"],

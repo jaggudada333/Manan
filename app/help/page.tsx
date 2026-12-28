@@ -45,6 +45,7 @@ const TOPICS: { title: string; items: [string, string][] }[] = [
   {
     title: "Privacy",
     items: [
+      ["How do browser backups work?", "Open Your books, then Export backup to download a version 1 JSON file. It contains your local books, page photos, text, reading progress, reflections, cards and reading history, but not API keys or owner codes. Restore validates file size and relationships before writing. Merge keeps existing data unless IDs conflict; Replace requires confirmation. Backups can contain sensitive reading material."],
       ["Where do my photos go?", "The photo is saved locally in this browser with its book and page so you can resume without scanning again. It is also sent to Sarvam AI for text extraction. Manan does not keep a separate application-server copy. Recorded speech is sent to Sarvam for the action you choose: transcription, a reflection, translated audio or a voice conversation. Explicit Cowork reviews send the page and selected context to the private provider account, where conversation history and artifacts can remain."],
       ["Where are my pages, cards and streak kept?", "Books, page photos, corrected text, reading position, reflections, recorded reflection clips, evidence maps, cards, word-bank items and streak data stay in this browser. Clearing site data removes them. If you explicitly include material in an agent review, a copy is sent to Sarvam and can remain in that private conversation."],
       ["When is the microphone on?", "Hold-to-talk records while pressed. Reflection recording runs until you stop or reaches its 25-second limit. Private teach-back starts only after you press Start and grant permission; it stops after 90 seconds or when you press Stop, leave the page or hide the tab."],
@@ -67,7 +68,7 @@ export default function Help() {
         </nav>
         <div className="flex flex-col gap-16">
           {TOPICS.map((t, i) => (
-            <section key={t.title} id={`t${i}`} className="scroll-mt-24">
+            <section key={t.title} id={t.title === "Privacy" ? "privacy" : `t${i}`} className="scroll-mt-24">
               <h2 className="display text-3xl">{t.title}</h2>
               <div className="mt-6 border-t border-ink/10">
                 {t.items.map(([q, a]) => (

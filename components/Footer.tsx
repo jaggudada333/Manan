@@ -10,11 +10,13 @@ export function Footer() {
         </p>
         <nav className="label flex flex-wrap gap-6 text-ink/60">
           <Link href="/read" className="hover:text-maroon">Read</Link>
+          <Link href="/books" className="hover:text-maroon">Your books</Link>
           <Link href="/recall" className="hover:text-maroon">Recall</Link>
-          <Link href="/use-cases" className="hover:text-maroon">Use cases</Link>
-          <Link href="/languages" className="hover:text-maroon">Languages</Link>
+          <Link href="/#how" className="hover:text-maroon">How it works</Link>
           <Link href="/help" className="hover:text-maroon">Help</Link>
-          <span className="text-ink/40">Built on Sarvam AI</span>
+          <Link href="/languages" className="hover:text-maroon">Languages</Link>
+          <Link href="/help#privacy" className="hover:text-maroon">Privacy</Link>
+          <a href="https://github.com/jaggudada333/Manan" target="_blank" rel="noreferrer" className="hover:text-maroon">GitHub</a>
         </nav>
       </div>
       <div className="mt-8">

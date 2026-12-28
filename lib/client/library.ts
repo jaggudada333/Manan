@@ -1,4 +1,4 @@
-import { get, update } from "idb-keyval";
+import { del, entries, get, update } from "idb-keyval";
 import type { Block } from "@/app/api/page/route";
 import type { LangCode } from "@/lib/languages";
 
@@ -7,6 +7,61 @@ export type SavedPage = { id: string; number: number; photo: Blob; blocks: Block
 export type SavedBook = { id: string; title: string; from: LangCode; to: LangCode; pages: SavedPage[]; lastPage: string; updated: number };
 export const LIBRARY_KEY = "manan:library:v1";
 export async function loadLibrary(): Promise<SavedBook[]> { return (await get<SavedBook[]>(LIBRARY_KEY)) ?? []; }
+
+export async function renameBook(bookId: string, title: string): Promise<SavedBook> {
+  const clean = title.trim().slice(0, 120);
+  if (!clean) throw new Error("Enter a book name.");
+  let result!: SavedBook;
+  await update<SavedBook[]>(LIBRARY_KEY, (all = []) => {
+    const book = all.find((item) => item.id === bookId);
+    if (!book) throw new Error("This book is no longer in your library.");
+    book.title = clean;
+    book.updated = Date.now();
+    result = book;
+    return all;
+  });
+  return result;
+}
+
+export async function deletePage(bookId: string, pageId: string): Promise<SavedBook | null> {
+  let result: SavedBook | null = null;
+  await update<SavedBook[]>(LIBRARY_KEY, (all = []) => {
+    const book = all.find((item) => item.id === bookId);
+    if (!book) throw new Error("This book is no longer in your library.");
+    const index = book.pages.findIndex((page) => page.id === pageId);
+    if (index < 0) throw new Error("This page is no longer in the book.");
+    book.pages.splice(index, 1);
+    book.pages.forEach((page, i) => { page.number = i + 1; });
+    if (!book.pages.length) {
+      all.splice(all.findIndex((item) => item.id === bookId), 1);
+      result = null;
+    } else {
+      if (book.lastPage === pageId) book.lastPage = book.pages[Math.min(index, book.pages.length - 1)].id;
+      book.updated = Date.now();
+      result = book;
+    }
+    return all;
+  });
+  await removeAssociatedData(bookId, pageId);
+  return result;
+}
+
+export async function deleteBook(bookId: string): Promise<void> {
+  await update<SavedBook[]>(LIBRARY_KEY, (all = []) => all.filter((book) => book.id !== bookId));
+  await removeAssociatedData(bookId);
+}
+
+async function removeAssociatedData(bookId: string, pageId?: string) {
+  for (const [key] of await entries()) {
+    if (typeof key !== "string") continue;
+    if (key.includes(`:${bookId}:`) && (!pageId || key.includes(`:${pageId}:`))) await del(key);
+  }
+  await update<import("./store").Card[]>( "manan:cards", (cards = []) =>
+    pageId
+      ? cards.filter((card) => !(card.bookId === bookId && card.pageId === pageId))
+      : cards.filter((card) => card.bookId !== bookId),
+  );
+}
 
 // idb-keyval.update serializes read/modify/write in one IndexedDB transaction.
 export async function addPage(bookId: string | null, title: string, from: LangCode, to: LangCode, photo: Blob, blocks: Block[]): Promise<{ book: SavedBook; page: SavedPage }> {

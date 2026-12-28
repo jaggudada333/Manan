@@ -351,7 +351,7 @@ export default function ReadPage() {
     stop(); setStep(next); requestAnimationFrame(() => document.getElementById("page-reading")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     if (savedPage && bookId) try { await updatePage(bookId, savedPage.id, (page) => ({ ...page, step: next, updated: Date.now() })); } catch { setError("Could not save reading position. Keep this tab open."); }
   }
-  async function openSaved(owner: SavedBook, page: SavedPage) {
+  const openSaved = useCallback(async (owner: SavedBook, page: SavedPage) => {
     if (locked) return;
     stop(); setSaving(true); setError(null);
     try {
@@ -363,7 +363,18 @@ export default function ReadPage() {
       setStage(page.checked ? "page" : "verify"); await refreshLibrary();
     } catch { setError("Could not reopen this page. Check browser storage and try again."); }
     finally { setSaving(false); }
-  }
+  }, [locked, stop]);
+  useEffect(() => {
+    if (!libraryReady || stage !== "pick") return;
+    const params = new URLSearchParams(window.location.search);
+    const bookIdParam = params.get("book");
+    const pageIdParam = params.get("page");
+    if (!bookIdParam) return;
+    const owner = library.find((item) => item.id === bookIdParam);
+    if (!owner) return;
+    const target = pageIdParam ? owner.pages.find((page) => page.id === pageIdParam) : owner.pages.find((page) => page.id === owner.lastPage) ?? owner.pages[0];
+    if (target) void openSaved(owner, target);
+  }, [libraryReady, library, stage, openSaved]);
   function libraryHome() { if (locked) return; stop(); setActive(null); setStage("pick"); void refreshLibrary().catch(() => setError("Could not load your books.")); }
   function editSource() { if (locked) return; stop(); setDrafts(blocks.map((b) => b.text)); setStage("verify"); }
   async function confirmSource() {
