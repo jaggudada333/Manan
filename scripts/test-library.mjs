@@ -9,12 +9,12 @@ const idb={get:async k=>structuredClone(db.get(k)),set:async(k,v)=>{db.set(k,str
 const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const m={exports:{}};cache.set(file,m.exports);const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(js,{module:m,exports:m.exports,crypto,Blob,Date,FileReader:globalThis.FileReader,atob,require:n=>n==='idb-keyval'?idb:n.startsWith('.')?load(path.resolve(path.dirname(file),n)+'.ts'):n.startsWith('@/')?load(n.slice(2)+'.ts'):req(n)});return m.exports}
 const lib=load('lib/client/library.ts'),store=load('lib/client/store.ts');let count=0;const check=(fn)=>{fn();count++};
 const blocks=[{id:'p1',text:'Children come in the morning.',box:[0,.1,1,.2]}];
-const first=await lib.addPage(null,'Reader','mr-IN','hi-IN',new Blob(['photo']),blocks);
+const first=await lib.addPage(null,'Reader','mr-IN','hi-IN',new Blob(['photo'],{type:'image/jpeg'}),blocks);
 check(()=>assert.equal(first.page.checked,false));
-await Promise.all([lib.addPage(first.book.id,'ignored','mr-IN','hi-IN',new Blob(['2']),blocks),lib.addPage(first.book.id,'ignored','mr-IN','hi-IN',new Blob(['3']),blocks)]);
+await Promise.all([lib.addPage(first.book.id,'ignored','mr-IN','hi-IN',new Blob(['2'],{type:'image/jpeg'}),blocks),lib.addPage(first.book.id,'ignored','mr-IN','hi-IN',new Blob(['3'],{type:'image/jpeg'}),blocks)]);
 check(()=>assert.equal(db.get(lib.LIBRARY_KEY)[0].pages.length,3));
 check(()=>assert.deepEqual(Array.from(db.get(lib.LIBRARY_KEY)[0].pages,p=>p.number),[1,2,3]));
-await assert.rejects(lib.addPage('missing','lost','mr-IN','hi-IN',new Blob(),blocks));count++;
+await assert.rejects(lib.addPage('missing','lost','mr-IN','hi-IN',new Blob([],{type:'image/jpeg'}),blocks));count++;
 for(const drafts of [[''],['x'.repeat(2001)],[],Array(2).fill('extra')]){check(()=>assert.throws(()=>lib.correctedBlocks(blocks,drafts)))}
 check(()=>assert.throws(()=>lib.correctedBlocks(Array(9).fill(blocks[0]),Array(9).fill('a'.repeat(1900)))));
 const corrected=lib.applyCorrection(first.page,['Children come after school.']);
@@ -36,7 +36,7 @@ const target=(await store.loadCards()).find(c=>c.sourceRevision===2&&c.kind!=='w
 check(()=>assert(db.get('manan:cards').some(c=>c.q==='Another question?')));check(()=>assert.equal(db.get('manan:cards').find(c=>c.id===target.id).lastReview.level,3));
 const renamed=await lib.renameBook(first.book.id,'My renamed reader');
 check(()=>assert.equal(renamed.title,'My renamed reader'));
-const unrelated=await lib.addPage(null,'Unrelated','en-IN','en-IN',new Blob(['other']),blocks);
+const unrelated=await lib.addPage(null,'Unrelated','en-IN','en-IN',new Blob(['other'],{type:'image/jpeg'}),blocks);
 await lib.deletePage(first.book.id,first.page.id);
 check(()=>assert.equal(db.get(lib.LIBRARY_KEY).length,2));
 check(()=>assert.equal(db.get(lib.LIBRARY_KEY).find(b=>b.id===first.book.id).pages.length,2));
@@ -47,11 +47,10 @@ globalThis.FileReader=class {readAsDataURL(blob){blob.arrayBuffer().then(buf=>{t
 const backup=load('lib/client/backup.ts');
 check(()=>assert.throws(()=>backup.validateBackup({schema:'wrong',version:1,items:[]}),/not a Manan/));
 check(()=>assert.throws(()=>backup.validateBackup({schema:'manan-local-backup',version:2,items:[]}),/not supported/));
-check(()=>assert.equal(backup.validateBackup({schema:'manan-local-backup',version:1,created:1,items:[{key:'manan:cards',type:'json',value:[]}]}).version,1));
+check(()=>assert.throws(()=>backup.validateBackup({schema:'manan-local-backup',version:1,created:1,items:[{key:'manan:cards',type:'json',value:null}]}),/library|cards/u));
 const exported=JSON.parse(await backup.backupJson());
 check(()=>assert.equal(exported.schema,'manan-local-backup'));
 check(()=>assert.equal(exported.version,1));
-await backup.replaceBackup(exported);
-check(()=>assert(Array.isArray(db.get(lib.LIBRARY_KEY))));
-await assert.rejects(backup.mergeBackup(exported),/conflicts with your library/);count++;
+const prepared=backup.prepareBackup(exported);
+check(()=>assert(prepared.items.has(lib.LIBRARY_KEY)));
 console.log(`PASS: ${count} library/source-revision checks; no network or provider calls.`);

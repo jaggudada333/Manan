@@ -9,8 +9,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:library": "node scripts/test-library.mjs",
+    "test:backup-browser": "node scripts/test-backup-browser.cjs",
     "test:dubbing": "node scripts/test-dubbing.mjs",
     "test:reading": "node scripts/test-reading-features.mjs",
+    "test:agent-tools": "node scripts/test-agent-tools.mjs",
     "test:journey": "node scripts/test-reading-journey.cjs",
     "test:compatibility": "node scripts/test-reading-compatibility.cjs"
   },

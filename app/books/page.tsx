@@ -17,6 +17,7 @@ export default function BooksPage() {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [pending, setPending] = useState<MananBackup | null>(null);
+  const [restoreBusy, setRestoreBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function refresh() {
@@ -52,6 +53,7 @@ export default function BooksPage() {
   }
 
   async function chooseFile(file: File) {
+    setPending(null);
     setError("");
     setStatus("");
     if (file.size > 80 * 1024 * 1024) { setError("This backup is larger than 80 MB and was not imported."); return; }
@@ -65,16 +67,20 @@ export default function BooksPage() {
   }
 
   async function restore(mode: "merge" | "replace") {
-    if (!pending) return;
+    if (!pending || restoreBusy) return;
     if (mode === "replace" && !window.confirm("Replace this browser library? The current Manan local data will be overwritten.")) return;
+    setRestoreBusy(true);
     setError("");
+    setStatus("");
     try {
       const result = mode === "merge" ? await mergeBackup(pending) : await replaceBackup(pending);
       setPending(null);
       await refresh();
       setStatus(`Backup restored. ${result.restored} local items restored.`);
     } catch (err) {
-      setError((err as Error).message);
+      setError(`Restoration did not complete. Existing Manan data remains unchanged. ${(err as Error).message}`);
+    } finally {
+      setRestoreBusy(false);
     }
   }
 
@@ -88,9 +94,9 @@ export default function BooksPage() {
         <p className="mt-3 text-sm text-muted">{storage}</p>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <button onClick={exportBackup} className="rounded-full bg-ink px-5 py-3 font-medium text-paper">Export backup</button>
+          <button disabled={restoreBusy} onClick={exportBackup} className="rounded-full bg-ink px-5 py-3 font-medium text-paper disabled:opacity-50">Export backup</button>
           <input ref={fileRef} type="file" accept=".json,application/json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void chooseFile(file); event.target.value = ""; }} />
-          <button onClick={() => fileRef.current?.click()} className="rounded-full border border-ink/20 px-5 py-3">Restore backup</button>
+          <button disabled={restoreBusy} onClick={() => fileRef.current?.click()} className="rounded-full border border-ink/20 px-5 py-3 disabled:opacity-50">Restore backup</button>
           <Link href="/read" className="rounded-full border border-ink/20 px-5 py-3">Add or resume reading</Link>
         </div>
 
@@ -99,9 +105,9 @@ export default function BooksPage() {
             <p className="font-serif text-xl">How should this backup be restored?</p>
             <p className="mt-2 text-sm text-ink/70">Merge keeps existing books when IDs do not conflict. Replace deletes the current Manan local library after your confirmation.</p>
             <div className="mt-4 flex gap-3">
-              <button onClick={() => void restore("merge")} className="rounded-full bg-ink px-5 py-3 text-paper">Merge backup</button>
-              <button onClick={() => void restore("replace")} className="rounded-full border border-maroon px-5 py-3 text-maroon">Replace local library</button>
-              <button onClick={() => setPending(null)} className="px-3 py-2 text-sm underline">Cancel</button>
+              <button disabled={restoreBusy} onClick={() => void restore("merge")} className="rounded-full bg-ink px-5 py-3 text-paper disabled:opacity-50">{restoreBusy ? "Restoring…" : "Merge backup"}</button>
+              <button disabled={restoreBusy} onClick={() => void restore("replace")} className="rounded-full border border-maroon px-5 py-3 text-maroon disabled:opacity-50">{restoreBusy ? "Restoring…" : "Replace local library"}</button>
+              <button disabled={restoreBusy} onClick={() => setPending(null)} className="px-3 py-2 text-sm underline disabled:opacity-50">Cancel</button>
             </div>
           </div>
         )}
@@ -118,13 +124,13 @@ export default function BooksPage() {
                 <div className="flex flex-wrap gap-3">
                   <label className="sr-only" htmlFor={`rename-${book.id}`}>Book name</label>
                   <input id={`rename-${book.id}`} value={name} maxLength={120} onChange={(event) => setName(event.target.value)} className="min-w-64 flex-1 rounded-xl border border-ink/20 p-3" />
-                  <button onClick={async () => { try { await renameBook(book.id, name); setRenaming(null); await refresh(); } catch (err) { setError((err as Error).message); } }} className="rounded-full bg-ink px-4 py-2 text-paper">Save name</button>
-                  <button onClick={() => setRenaming(null)} className="text-sm underline">Cancel</button>
+                  <button disabled={restoreBusy} onClick={async () => { try { await renameBook(book.id, name); setRenaming(null); await refresh(); } catch (err) { setError((err as Error).message); } }} className="rounded-full bg-ink px-4 py-2 text-paper disabled:opacity-50">Save name</button>
+                  <button disabled={restoreBusy} onClick={() => setRenaming(null)} className="text-sm underline disabled:opacity-50">Cancel</button>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div><h2 className="font-serif text-3xl">{book.title}</h2><p className="mt-2 text-sm text-muted">{book.pages.length} {book.pages.length === 1 ? "page" : "pages"} · {langName(book.from)} → {langName(book.to)}</p></div>
-                  <button onClick={() => { setRenaming(book.id); setName(book.title); }} className="text-sm text-maroon underline">Rename</button>
+                  <button disabled={restoreBusy} onClick={() => { setRenaming(book.id); setName(book.title); }} className="text-sm text-maroon underline disabled:opacity-50">Rename</button>
                 </div>
               )}
               <div className="mt-5 grid gap-3">
@@ -133,12 +139,12 @@ export default function BooksPage() {
                     <div><p className="font-medium">Page {page.number}{page.id === book.lastPage ? " · resume point" : ""}</p><p className="text-xs text-muted">{page.checked ? "Text checked" : "Text still needs checking"} · {page.step}</p></div>
                     <div className="flex gap-3">
                       <Link href={`/read?book=${encodeURIComponent(book.id)}&page=${encodeURIComponent(page.id)}`} className="text-sm text-maroon underline">Resume page</Link>
-                      <button onClick={async () => { if (!window.confirm(`Delete page ${page.number} and its associated notes, evidence and recall cards?`)) return; try { await deletePage(book.id, page.id); await refresh(); setStatus(`Page ${page.number} deleted.`); } catch (err) { setError((err as Error).message); } }} className="text-sm underline">Delete page</button>
+                      <button disabled={restoreBusy} onClick={async () => { if (!window.confirm(`Delete page ${page.number} and its associated notes, evidence and recall cards?`)) return; try { await deletePage(book.id, page.id); await refresh(); setStatus(`Page ${page.number} deleted.`); } catch (err) { setError((err as Error).message); } }} className="text-sm underline disabled:opacity-50">Delete page</button>
                     </div>
                   </div>
                 ))}
               </div>
-              <button onClick={async () => { if (!window.confirm(`Delete “${book.title}” and every page and associated local note? This cannot be undone.`)) return; try { await deleteBook(book.id); await refresh(); setStatus(`${book.title} deleted. Provider-side private conversations are not deleted.`); } catch (err) { setError((err as Error).message); } }} className="mt-5 text-sm text-maroon underline">Delete book</button>
+              <button disabled={restoreBusy} onClick={async () => { if (!window.confirm(`Delete “${book.title}” and every page and associated local note? This cannot be undone.`)) return; try { await deleteBook(book.id); await refresh(); setStatus(`${book.title} deleted. Provider-side private conversations are not deleted.`); } catch (err) { setError((err as Error).message); } }} className="mt-5 text-sm text-maroon underline disabled:opacity-50">Delete book</button>
             </article>
           ))}
         </div>
