@@ -228,6 +228,16 @@ Cleared optional evidence entries are omitted from exports. Existing `null` guid
 
 Merge preserves unrelated local keys and existing books, and rejects conflicting book or page IDs instead of overwriting them. Replace removes only keys owned by Manan and restores the replacement. Both operations use one native IndexedDB readwrite transaction in the `keyval-store/keyval` database. Success is reported only after `transaction.oncomplete`; validation, decoding, quota, write or transaction-abort failures leave the existing Manan data unchanged.
 
+After OCR correction, older reflection, recording, evidence and recall history remains restorable but source-dependent AI evidence is not active against the corrected text. Scoped cards and evidence remain tied to their original revision.
+
+### Operational and evaluation documents
+
+- [Reader usability study](READER-USABILITY-STUDY.md) — pending five-reader protocol and blank results template.
+- [Accuracy evaluation](ACCURACY-EVALUATION.md) — deterministic and explicitly authorized live-quality checks.
+- [Deployment checklist](DEPLOYMENT-CHECKLIST.md) — local, build, read-only live and live-provider status categories.
+- [Public usage and costs](PUBLIC-USAGE-COSTS.md) — existing limits and public provisioning requirements.
+- [Pitch and demo script](PITCH-DEMO.md) — evidence-led implementation walkthrough.
+
 Provider receipts, owner codes, authentication cookies, signed URLs and API keys are never included in exports or accepted as supported backup keys. Restore has been tested with real disposable IndexedDB databases for malformed late items, merge conflicts and write failures after mutations begin. Browser storage quotas and failures outside the indexed transaction remain browser-dependent limitations.
 
 See [REVIEWER-GUIDE.md](REVIEWER-GUIDE.md) for a reproducible walkthrough, evidence and current limitations. There are no claimed user-study results or guaranteed learning gains.

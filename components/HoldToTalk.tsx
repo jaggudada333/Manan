@@ -38,6 +38,26 @@ export function HoldToTalk({ label, busy, onClip, onError, onRecordingChange, cl
       rec.current = null; setLive(false); onRecordingChange?.(false);
       onError("Allow the microphone to ask out loud.");
     }
+
+  }
+
+  async function keyboardDown(e: React.KeyboardEvent) {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    if (e.repeat || busy || rec.current) return;
+    unlockAudio(); stopVoice();
+    const recording = new Recorder(), token = ++sequence.current;
+    rec.current = recording; started.current = Date.now();
+    setLive(true); onRecordingChange?.(true);
+    try {
+      ready.current = recording.start();
+      await ready.current;
+      if (sequence.current !== token) await recording.stop();
+    } catch {
+      if (sequence.current !== token) return;
+      rec.current = null; setLive(false); onRecordingChange?.(false);
+      onError("Allow the microphone to ask out loud.");
+    }
   }
 
   async function up() {
@@ -61,8 +81,12 @@ export function HoldToTalk({ label, busy, onClip, onError, onRecordingChange, cl
       onPointerDown={down}
       onPointerUp={up}
       onPointerCancel={up}
+      onKeyDown={keyboardDown}
+      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") void up(); }}
       onContextMenu={(e) => e.preventDefault()}
       disabled={busy}
+      aria-live="polite"
+      aria-pressed={live}
       className={`relative flex touch-none select-none items-center gap-2 rounded-full px-5 py-3 font-medium transition ${
         live ? "scale-105 bg-maroon text-paper" : "bg-ink text-paper hover:bg-maroon"
       } disabled:opacity-50 ${className}`}

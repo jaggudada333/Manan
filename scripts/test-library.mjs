@@ -75,4 +75,46 @@ if(remaining&&remaining.pages.length){
   const malformedGuideBackup={schema:'manan-local-backup',version:1,created:1,items:[...existingNullExport.items,{key:existingGuideKey,type:'json',value:{guide:{bad:true}}}]};
   check(()=>assert.throws(()=>backup.prepareBackup(malformedGuideBackup),/guide|evidence/u));
 }
+const correctedLibrary=db.get(lib.LIBRARY_KEY);
+if(Array.isArray(correctedLibrary)&&correctedLibrary.length){
+  const owner=correctedLibrary.find(b=>b.pages?.some(p=>p.revision>=1));
+  if(owner){
+    const page=owner.pages[0];
+    if(page.revision>=2){
+    const historicalRevision=page.revision-1;
+    const historicalReflection=`manan:page-reflection:v1:${owner.id}:${page.id}:${historicalRevision}:hi-IN`;
+    const historicalClip=`${historicalReflection}:clip`;
+    db.set(historicalReflection,'My historical reflection.');
+    db.set(historicalClip,new Blob(['historical-recording'],{type:'audio/webm'}));
+    db.set(`manan:page-reflection:v1:${owner.id}:${page.id}:${historicalRevision}:hi-IN:guide`,{
+      note:'Historical note',
+      guide:{
+        ideas:[{idea:'Historical idea',paragraph:1,quote:'Older quote'}],
+        recall:{q:'Old question?',a:'Old answer.',paragraph:1,quote:'Older quote'}
+      }
+    });
+    db.set('manan:cards',[...(db.get('manan:cards')||[]),{
+      id:'historical-card',
+      q:'Old recall?',
+      a:'Old answer.',
+      book:owner.title,
+      from:owner.from,
+      to:owner.to,
+      step:1,
+      due:Date.now()+86400000,
+      made:Date.now(),
+      bookId:owner.id,
+      pageId:page.id,
+      sourceRevision:historicalRevision
+    }]);
+    const correctedExport=JSON.parse(await backup.backupJson());
+    check(()=>assert(correctedExport.items.some(item=>item.key===historicalReflection)));
+    check(()=>assert(correctedExport.items.some(item=>item.key===historicalClip)));
+    check(()=>assert(correctedExport.items.some(item=>item.key.endsWith(':guide'))));
+    const correctedPrepared=backup.prepareBackup(correctedExport);
+    check(()=>assert(correctedPrepared.items.has(historicalReflection)));
+    check(()=>assert(correctedPrepared.items.has(historicalClip)));
+  }
+}
+}
 console.log(`PASS: ${count} library/source-revision checks; no network or provider calls.`);

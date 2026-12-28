@@ -30,6 +30,14 @@ Voice Agents and Cowork are owner-only because they consume the owner's credits.
 
 For setup and detailed verification, see `READING-FEATURES.md`, `DUBBING.md`, `AGENT-TOOLS.md` and `AGENT-SETUP.md`.
 
+Operational review materials:
+
+- `READER-USABILITY-STUDY.md` pending real participants.
+- `ACCURACY-EVALUATION.md` separates deterministic checks from authorized live-quality evaluation.
+- `DEPLOYMENT-CHECKLIST.md` distinguishes local, build, read-only live and live-provider checks.
+- `PUBLIC-USAGE-COSTS.md` documents in-memory limits and public quota requirements.
+- `PITCH-DEMO.md` provides an evidence-led demo script without learning or score claims.
+
 ## Official project-score criteria
 
 The official hackathon page lists: Does it work?, Sarvam depth, Usefulness, Originality and Polish. Source: https://www.sarvam.ai/year-end-hackathon (checked December 28, 2026). This guide makes the existing implementation reviewable; it does not promise a score. Actual real-reader feedback and multilingual phone testing should be recorded honestly before claiming those results.

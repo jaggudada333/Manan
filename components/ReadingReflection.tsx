@@ -27,7 +27,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin, st
   const [clip, setClip] = useState<Blob | null>(null);
   const [dubBusy, setDubBusy] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
-  const recorder = useRef<Recorder | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), started = useRef(0), mounted = useRef(true), starting = useRef(false);
+  const recorder = useRef<Recorder | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), started = useRef(0), mounted = useRef(true), starting = useRef(false), generating = useRef(false), keeping = useRef(false);
   useEffect(() => {
     mounted.current = true;
     Promise.all([get(key), get(`${key}:guide`), get(`${key}:clip`), loadCards(), storageKey ? get(legacyKey) : Promise.resolve(null), get(`${key}:revision`)]).then(([value, savedGuide, savedClip, cards, previousNote, savedRevision]) => {
@@ -83,17 +83,20 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin, st
     finally { if (mounted.current) setBusy(false); }
   }
   async function generate() {
+    if (generating.current || busy || live) return;
+    generating.current = true;
     onBegin(); setBusy(true); setError(null); setGuide(null); setKept(false);
     try { const data = await post<ReadingGuide>("/api/guide", { lines, to, note }); if (mounted.current) { setGuide(data); await set(key, note); await set(`${key}:guide`, { note, guide: data }); } }
     catch (err) { if (mounted.current) setError((err as Error).message); }
-    finally { if (mounted.current) setBusy(false); }
+    finally { generating.current = false; if (mounted.current) setBusy(false); }
   }
   async function keep() {
-    if (!guide || kept) return;
+    if (!guide || kept || keeping.current) return;
+    keeping.current = true;
     setBusy(true); setError(null);
     try { await addCards([{ q: guide.recall.q, a: guide.recall.a, book, from, to, ...source }]); if (mounted.current) { setKept(true); onKept?.(); } }
     catch { if (mounted.current) setError("Could not save the recall question. Please try again."); }
-    finally { if (mounted.current) setBusy(false); }
+    finally { keeping.current = false; if (mounted.current) setBusy(false); }
   }
   async function saveRevision() {
     setBusy(true);

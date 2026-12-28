@@ -250,7 +250,8 @@ function validatePageReflectionKey(key: string, library: SavedBook[]) {
   if (!parsed) throw new Error("The backup contains an unsupported reflection key.");
   const book = library.find((b) => b.id === parsed.bookId);
   const page = book?.pages.find((p) => p.id === parsed.pageId);
-  if (!book || !page || book.to !== parsed.to || page.revision !== parsed.revision) throw new Error("The backup contains an unresolved reflection reference.");
+  if (!book || !page || book.to !== parsed.to) throw new Error("The backup contains an unresolved reflection reference.");
+  if (parsed.revision < 1 || parsed.revision > page.revision) throw new Error("The backup contains an invalid historical reflection revision.");
 }
 
 function validateGuide(value: unknown, library: SavedBook[], key: string) {
@@ -263,17 +264,22 @@ function validateGuide(value: unknown, library: SavedBook[], key: string) {
   const guide = value.guide;
   if (!Array.isArray(guide.ideas) || guide.ideas.length < 1 || guide.ideas.length > 3) throw new Error("The backup contains invalid evidence ideas.");
   if (!plainObject(guide.recall)) throw new Error("The backup contains an invalid recall guide.");
+  const historical = parsed.revision !== page.revision;
   for (const idea of guide.ideas) {
     if (!plainObject(idea) || !text(idea.idea) || idea.idea.length > 500 || !text(idea.quote) || idea.quote.length > 800) throw new Error("The backup contains invalid evidence.");
     if (!finiteCount(idea.paragraph, 1, page.blocks.length)) throw new Error("The backup contains an invalid evidence paragraph.");
-    const quote = page.blocks[idea.paragraph - 1].text.replace(/\\s+/gu, " ").trim();
-    if (!quote.includes(String(idea.quote).replace(/\\s+/gu, " ").trim())) throw new Error("The backup contains evidence that is not in the source page.");
+    if (!historical) {
+      const quote = page.blocks[idea.paragraph - 1].text.replace(/\\s+/gu, " ").trim();
+      if (!quote.includes(String(idea.quote).replace(/\\s+/gu, " ").trim())) throw new Error("The backup contains evidence that is not in the source page.");
+    }
   }
   const recall = guide.recall;
   if (!text(recall.q) || recall.q.length > 300 || !text(recall.a) || recall.a.length > 500 || !text(recall.quote) || recall.quote.length > 800) throw new Error("The backup contains an invalid recall guide.");
   if (!finiteCount(recall.paragraph, 1, page.blocks.length)) throw new Error("The backup contains an invalid recall paragraph.");
-  const recallQuote = page.blocks[recall.paragraph - 1].text.replace(/\\s+/gu, " ").trim();
-  if (!recallQuote.includes(recall.quote.replace(/\\s+/gu, " ").trim())) throw new Error("The backup contains recall evidence that is not in the source page.");
+  if (!historical) {
+    const recallQuote = page.blocks[recall.paragraph - 1].text.replace(/\\s+/gu, " ").trim();
+    if (!recallQuote.includes(recall.quote.replace(/\\s+/gu, " ").trim())) throw new Error("The backup contains recall evidence that is not in the source page.");
+  }
 }
 
 export function validateBackup(value: unknown): MananBackup {
@@ -392,7 +398,10 @@ export function prepareBackup(value: unknown): PreparedRestore {
       if (rawCard.bookId !== undefined || rawCard.pageId !== undefined || rawCard.sourceRevision !== undefined) {
         const book = library.find((b) => b.id === rawCard.bookId);
         const page = book?.pages.find((p) => p.id === rawCard.pageId);
-        if (!book || !page || page.revision !== rawCard.sourceRevision) throw new Error("The backup contains a recall card that does not belong to this source revision.");
+        if (!book || !page) throw new Error("The backup contains a recall card that does not belong to a saved page.");
+        if (typeof rawCard.sourceRevision !== "number" || rawCard.sourceRevision < 1 || rawCard.sourceRevision > page.revision) {
+          throw new Error("The backup contains an invalid historical recall revision.");
+        }
       }
     }
   }
