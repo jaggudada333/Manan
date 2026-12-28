@@ -5,7 +5,7 @@
 <br />
 
 <a href="https://manan-seven.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=20&duration=3200&pause=1100&color=E0892B&center=true&vCenter=true&width=720&lines=The+book+is+in+Marathi.+The+reader+thinks+in+Hindi.;Shravan+(%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%A3)+%E2%86%92+Manan+(%E0%A4%AE%E0%A4%A8%E0%A4%A8)+%E2%86%92+Nididhyasan+(%E0%A4%A8%E0%A4%BF%E0%A4%A6%E0%A4%BF%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A8);Voice-first+reading+companion+with+11+language+choices.;Powered+by+9+Sarvam+AI+products+%C2%B7+Zero+sign-up+%C2%B7+Local-first." alt="Manan Typing Animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=20&duration=3200&pause=1100&color=E0892B&center=true&vCenter=true&width=720&lines=The+book+is+in+Marathi.+The+reader+thinks+in+Hindi.;Shravan+(%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%A3)+%E2%86%92+Manan+(%E0%A4%AE%E0%A4%A8%E0%A4%A8)+%E2%86%92+Nididhyasan+(%E0%A4%A8%E0%A4%BF%E0%A4%A6%E0%A4%BF%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A8);Voice-first+reading+companion+with+11+language+choices.;Powered+by+11+Sarvam+AI+products+%C2%B7+Zero+sign-up+%C2%B7+Local-first." alt="Manan Typing Animation" />
 </a>
 
 <br /><br />
@@ -25,7 +25,7 @@
 <img src="https://img.shields.io/badge/Next.js-16.5.3-23170f?style=flat-square&logo=nextdotjs&logoColor=f4ecdd" alt="Next.js" />
 <img src="https://img.shields.io/badge/React-19.3.1-23170f?style=flat-square&logo=react&logoColor=e0892b" alt="React" />
 <img src="https://img.shields.io/badge/TypeScript-5-23170f?style=flat-square&logo=typescript&logoColor=f4ecdd" alt="TypeScript" />
-<img src="https://img.shields.io/badge/Sarvam_AI-9_Products-7a1f2b?style=flat-square" alt="9 Sarvam product integrations" />
+<img src="https://img.shields.io/badge/Sarvam_AI-11_Products-7a1f2b?style=flat-square" alt="11 Sarvam product integrations, including two private workflows" />
 <img src="https://img.shields.io/badge/Languages-10_Indic_%2B_English-e0892b?style=flat-square&labelColor=23170f" alt="11 language choices including English" />
 <img src="https://img.shields.io/badge/Storage-IndexedDB_Local--First-23170f?style=flat-square" alt="Local-First" />
 
@@ -65,6 +65,19 @@ Indian tradition frames deep learning in three stages. Manan maps each stage dir
 **Your understanding → the page's evidence → tomorrow's recall.** Record a thought in your own language, review the cleaned note, and generate an evidence map rather than an unsupported summary. Each idea and recall question must include a valid paragraph number and an exact quote from that paragraph. “Find paragraph” returns you to the source; “Keep this recall question” brings the idea into the existing spoken-recall loop.
 
 Quote matching verifies the cited text exists; it does **not** prove the AI's interpretation is correct. Manan exposes the source so readers can check it. See [the reflection and evidence-guide documentation](READING-FEATURES.md) for implementation details and limits.
+
+---
+
+## Try the complete reading loop
+
+1. Open `/read`, select the book and thinking languages, then load your own page or the sample. The **Your page, your next step** navigation takes you directly to listening, reflection, translated reflection audio or private study tools. Opening these sections does not start inference.
+2. Listen in Both mode or tap a word. Type or record a reflection, then choose **Connect ideas to evidence**. Inspect the exact quotation and use **Find paragraph** before accepting an interpretation.
+3. Keep the generated recall question, open `/recall`, and use **Practise anyway** to try it immediately. The page → personal explanation → cited evidence → later retrieval loop is Manan’s core contribution.
+4. Optional owner-only workflows: start a short Voice Agents teach-back or select a reflection/real recall results for a Cowork review. Brief text is the default. **Save this review as text** downloads the completed answer locally without another model call; Word generation is a separate explicit choice.
+
+Private agent tools need an owner access code and configured provider access. Do not publish that code in this README or give judges your API keys. Demonstrate these flows in the video or a supervised walkthrough; public readers can exercise the core reading/reflection/recall flow without unlocking them.
+
+See [REVIEWER-GUIDE.md](REVIEWER-GUIDE.md) for a reproducible walkthrough, evidence and current limitations. There are no claimed user-study results or guaranteed learning gains.
 
 ---
 
@@ -158,12 +171,14 @@ flowchart LR
 | Token Factory / Gemma 4 | Evidence maps with checked page quotations |
 | Dictate | Editable, cleaned spoken reading reflections |
 | Content Studio | Translated reflection audio and SRT subtitles for family |
+| Voice Agents (private) | Page-grounded web teach-back with transcript, explicit language selection and Stop cleanup |
+| Cowork (private) | Selected-source study reviews, recovery without regeneration and optional Word artifacts |
 
-These nine categories describe the established integrations. This checkout also adds **private, experimental Voice Agents and Cowork workflows**, described below. Their handlers, mocked browser flows and short live website checks pass: Voice Agents received audio and stopped cleanly; Cowork generated a brief source-linked review, recovered it after reload and served an existing document download. These remain owner-only experimental workflows; human microphone quality, live barge-in and every configured language have not been verified. Product counts do not guarantee hackathon points. The public app reflects the last deployed revision.
+This checkout integrates **11 product categories**, including the **private, experimental Voice Agents and Cowork workflows** described below. Their handlers, mocked browser flows and short live website checks pass: Voice Agents received audio and stopped cleanly; Cowork generated a brief source-linked review, recovered it after reload and served an existing document download. These remain owner-only experimental workflows; human microphone quality, live barge-in and every configured language have not been verified. Product counts do not guarantee hackathon points. The public app reflects the last deployed revision.
 
 ## Sarvam AI API Reference
 
-The checkout has 18 route handlers under `app/api/`: 12 existing reading/reflection/dubbing routes and six private agent routes. Shared helpers provide validation, rate limiting and safe errors; private agent routes add owner authentication and signed session receipts. The established integrations cover 9 Sarvam product categories; translation and transliteration belong to the same category.
+The checkout has 18 route handlers under `app/api/`: 12 existing reading/reflection/dubbing routes and six private agent routes. Shared helpers provide validation, rate limiting and safe errors; private agent routes add owner authentication and signed session receipts. The integrations cover 11 Sarvam product categories, including two private agent workflows; translation and transliteration belong to the same category.
 
 | Route | Method | Sarvam Service / Model | Rate Limit | Purpose |
 |---|---|---|---|---|
@@ -241,7 +256,7 @@ Any language below can be paired independently as the **book language** (`from`)
 architecture:
   framework: Next.js 16.5.3 (App Router, Turbopack, Cache Components)
   ui: React 19.3.1, Tailwind CSS 4, Framer Motion, Three.js (@react-three/fiber)
-  ai_sdk: sarvamai ^1.1.25 (9 established product categories; private agent workflows in development)
+  ai_sdk: sarvamai ^1.1.25 (11 product categories, including two private experimental agent workflows)
   agent_transport: Server REST proxy and browser-native WebSocket/Web Audio (no extra runtime dependency)
   persistence: Browser IndexedDB via idb-keyval (zero external database)
   deployment: Vercel (HTTPS required for mobile camera & microphone access)

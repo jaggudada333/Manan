@@ -77,7 +77,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin }: 
     finally { if (mounted.current) setBusy(false); }
   }
   const button = "rounded-full border border-ink/20 px-4 py-2 text-sm hover:border-maroon disabled:opacity-50";
-  return <section className="rounded-2xl border border-maroon/25 bg-maroon/5 p-5" aria-label="Reflect and connect">
+  return <section id="page-reflection" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-maroon/25 bg-maroon/5 p-5" aria-label="Reflect and connect">
     <h2 className="font-serif text-2xl">What did this page mean to you?</h2>
     <p className="mt-2 text-sm text-muted">Speak your reflection, then connect it to the page&apos;s own words. Your notes stay in this browser when you save them.</p>
     <button type="button" className={`${button} mt-4 ${live ? "bg-maroon text-paper" : ""}`} disabled={busy || agentBusy || !ready} onClick={record}>{live ? "Stop recording" : "Record a reflection"}</button>

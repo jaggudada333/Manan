@@ -86,6 +86,14 @@ export function AgentStudyTools({ lines, to, book, note, storageKey, disabled, o
     } catch (err) { if (mounted.current) { setError((err as Error).name === "AbortError" ? "Stopped waiting. Cowork may still finish; use Check existing review before generating again." : (err as Error).message); setStatus(""); } }
     finally { operation.current = false; if (mounted.current) { setReviewBusy(false); onBusyChange(false); } }
   }
+  function saveBriefReview() {
+    if (!reviewText || reviewBusy || reviewPending || checking) return;
+    const blob = new Blob([`Manan reading review\n${book || "Untitled page"}\n\n${reviewText}\n`], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob), link = window.document.createElement("a");
+    link.href = url; link.download = "manan-reading-review.txt";
+    window.document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   async function prepareDownload(file: FileItem) {
     setError(""); setChecking(true);
     try { const data = await post<{ url: string }>("/api/agents/review/download", { receipt, file: file.id }); if (mounted.current) setDownload({ id: file.id, url: data.url }); }
@@ -93,7 +101,7 @@ export function AgentStudyTools({ lines, to, book, note, storageKey, disabled, o
     finally { if (mounted.current) setChecking(false); }
   }
   const button = "rounded-full border border-ink/20 px-4 py-2 text-sm disabled:opacity-50";
-  return <section aria-label="Private study tools" className="mt-5 rounded-xl border border-ink/20 bg-paper p-4">
+  return <section id="page-study" tabIndex={-1} aria-label="Private study tools" className="scroll-mt-24 mt-5 rounded-xl border border-ink/20 bg-paper p-4">
     <h3 className="font-serif text-xl">A conversation, then a plan</h3>
     <p className="mt-2 text-sm text-muted">Explain this page out loud. Turn selected notes, your conversation and recorded recall results into your next reading session.</p>
     {!access.ready ? <p className="mt-3 text-sm">Checking private access…</p> : !access.enabled ? <p className="mt-3 text-sm">Private study tools are unavailable in this build.</p> : !access.unlocked ? <form onSubmit={unlock} className="mt-4 space-y-2"><label htmlFor="agent-code" className="block text-sm">Owner access code</label><input id="agent-code" type="password" autoComplete="off" maxLength={200} value={code} onChange={(event) => setCode(event.target.value)} className="w-full rounded-lg border border-ink/20 bg-paper p-2" /><button className={button} disabled={authBusy || !code}>{authBusy ? "Unlocking…" : "Unlock private tools"}</button><p className="text-xs text-muted">These tools use the owner&apos;s Sarvam credits and are kept private.</p></form> : <>
@@ -115,6 +123,7 @@ export function AgentStudyTools({ lines, to, book, note, storageKey, disabled, o
         {reviewBusy && <button type="button" className={`${button} ml-2 mt-2`} onClick={() => request.current?.abort()}>Stop waiting</button>}
         {receipt && <button type="button" className="mt-3 block text-sm underline disabled:opacity-50" disabled={checking || reviewBusy} onClick={() => void checkReview()}>{checking ? "Checking…" : "Check existing review (no new generation)"}</button>}
         {status && <p role="status" className="mt-3 text-sm">{status}</p>}{reviewText && <div className="mt-3 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded-lg bg-ink/5 p-4 text-sm leading-relaxed" aria-label="Cowork reading review">{reviewText}</div>}
+        {!!reviewText && <button type="button" className="mt-3 block text-sm text-maroon underline disabled:opacity-50" disabled={reviewBusy || reviewPending || checking} onClick={saveBriefReview}>Save this review as text · no new generation</button>}
         {files.map((file) => <div key={file.id} className="mt-3 text-sm">{download?.id === file.id ? <a className="text-maroon underline" href={download.url} target="_blank" rel="noopener noreferrer">Open {file.name}</a> : <button type="button" className="text-maroon underline disabled:opacity-50" disabled={checking} onClick={() => void prepareDownload(file)}>Prepare download: {file.name}</button>}</div>)}
         <p className="mt-3 text-xs text-muted">If a request is interrupted, check its existing result before generating again. Stopping the wait may not stop Cowork&apos;s work or billing. Review AI interpretations against the page.</p>
       </div>

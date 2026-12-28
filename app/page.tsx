@@ -23,7 +23,7 @@ const PITCH = [
   },
 ];
 
-const PRODUCTS = ["Sarvam Vision", "Bulbul", "Saaras", "Sarvam Translate", "Sarvam 105B", "Sarvam Prism"];
+const PRODUCTS = ["Sarvam Vision", "Bulbul", "Saaras", "Sarvam Translate", "Sarvam 105B", "Sarvam Prism", "Token Factory", "Dictate", "Content Studio", "Voice Agents · private", "Cowork · private"];
 
 const STEPS = [
   { name: "Snap", body: "Photograph a printed page in any of 11 Indian languages.", uses: "Sarvam Vision" },
@@ -93,6 +93,17 @@ export default function Home() {
       <WordRain />
       <MistReveal />
       <RecallOrb />
+
+      <section aria-labelledby="reflect-heading" className="px-6 py-24 md:px-12">
+        <p className="label text-maroon">After the last line</p>
+        <h2 id="reflect-heading" className="display mt-6 text-[clamp(2.4rem,5vw,4.2rem)]">What did you take from it?</h2>
+        <div className="mt-12 grid gap-8 border-t border-ink/15 pt-8 md:grid-cols-3">
+          <article><h3 className="font-serif text-2xl">Say it in your words.</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Dictate a reflection, check your ideas against exact page quotes, then keep a question for tomorrow. Translate the recorded explanation into family audio and subtitles when you choose.</p></article>
+          <article><p className="label mb-3 text-maroon">Private · Voice Agents</p><h3 className="font-serif text-2xl">Talk the page through.</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Explain what you understood in a short teach-back conversation. Follow the transcript and return to the page when an idea needs another look.</p></article>
+          <article><p className="label mb-3 text-maroon">Private · Cowork</p><h3 className="font-serif text-2xl">Choose what comes next.</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Turn selected notes and actual recall results into a brief study review. An editable Word document is optional; private tools require the owner’s access code.</p></article>
+        </div>
+        <Link href="/use-cases#reading-tools" className="mt-8 inline-block border-b border-maroon/40 pb-1 text-sm text-maroon hover:border-maroon">See the tools and where to find them →</Link>
+      </section>
 
       {/* How it works */}
       <section id="how" className="bg-[#f3ede4] px-6 py-28 md:px-12">

@@ -393,6 +393,11 @@ export default function ReadPage() {
             animate={{ opacity: 1, y: 0 }}
             className="mx-auto grid max-w-6xl gap-8 px-5 pb-40 pt-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:px-10"
           >
+            <nav aria-label="Page reading tools" className="rounded-2xl border border-ink/15 bg-paper p-5 md:col-span-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-serif text-2xl">Your page, your next step.</h2><p className="text-xs text-muted">{blocks.length} source {blocks.length === 1 ? "paragraph" : "paragraphs"} · {langName(from)} → {langName(to)}</p></div>
+              <div className="mt-4 flex flex-wrap gap-2">{[{ href: "#page-reading", label: "01 · Listen & explore" }, { href: "#page-reflection", label: "02 · Reflect & find evidence" }, { href: "#page-sharing", label: "03 · Translate my reflection" }, { href: "#page-study", label: "04 · Talk & plan · Private" }].map((item) => <a key={item.href} href={item.href} className="rounded-full border border-ink/20 px-4 py-2 text-sm hover:border-maroon hover:text-maroon focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon">{item.label}</a>)}<Link href="/recall" className="rounded-full bg-ink px-4 py-2 text-sm text-paper hover:bg-maroon">Open saved recall →</Link></div>
+              <p className="mt-3 text-xs leading-relaxed text-muted">Start with a paragraph, explain it in your words, then keep a question to revisit. Navigation starts no recording or AI generation; private conversations require the owner’s code.</p>
+            </nav>
             <div className="md:sticky md:top-6 md:self-start">
               <div className="relative overflow-hidden rounded-2xl shadow-2xl shadow-ink/20">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -419,7 +424,7 @@ export default function ReadPage() {
               <p className="mt-3 text-sm text-muted">{book}</p>
             </div>
 
-            <div className="flex flex-col gap-6">
+            <div id="page-reading" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-6">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => (playing ? stop() : readFrom(active ?? 0))}

@@ -32,11 +32,20 @@ const TOPICS: { title: string; items: [string, string][] }[] = [
     ],
   },
   {
+    title: "Reflections and study tools",
+    items: [
+      ["Where are the new reading tools?", "Load a page on Read, then scroll to “What did this page mean to you?”. You can record or type a reflection, connect ideas to exact page quotes and keep a question for recall. Dictate cleans recorded notes; Token Factory / Gemma 4 builds the evidence map."],
+      ["Can I share my own explanation in another language?", "Record a reflection, choose your family’s language and select “Create translated audio + subtitles”. Content Studio uses the original recording, not later edits to the note. Check status to retrieve the existing result instead of generating again. Review the translation before sharing."],
+      ["Where are Voice Agents and Cowork?", "Below the reflection, open “A conversation, then a plan”. These are private tools and require the owner’s access code. Voice Agents provides a short page-based teach-back conversation in Hindi, Marathi or English. Cowork creates a review from the page and only the additional notes, conversation turns and recall items you select."],
+      ["Does Cowork always create a Word document?", "No. A brief text review is the default. Select the Word checkbox only when you need a document. After a reload or an interrupted wait, use “Check existing review” before generating another review. Stopping the browser wait may not stop provider processing or charges."],
+    ],
+  },
+  {
     title: "Privacy",
     items: [
-      ["Where do my photos go?", "The photo is sent to Sarvam AI to read the text and is not stored by Manan. Speech you record is sent to Sarvam AI to turn it into text. Nothing is sold or shared with anyone else."],
-      ["Where are my pages, cards and streak kept?", "On your own phone, in the browser's storage. Clearing the site data removes them. There is no server copy."],
-      ["When is the microphone on?", "Only while you hold the button. Let go and recording stops."],
+      ["Where do my photos go?", "The photo is sent to Sarvam AI to read the text and is not stored by Manan. Recorded speech is sent to Sarvam for the action you choose: transcription, a reflection, translated audio or a voice conversation. Explicit Cowork reviews send the page and selected context to the private provider account, where conversation history and artifacts can remain."],
+      ["Where are my pages, cards and streak kept?", "Saved cards, word-bank items, reflections and streak data stay in this browser. Clearing site data removes them. If you explicitly include material in an agent review, a copy is sent to Sarvam and can remain in that private conversation."],
+      ["When is the microphone on?", "Hold-to-talk records while pressed. Reflection recording runs until you stop or reaches its 25-second limit. Private teach-back starts only after you press Start and grant permission; it stops after 90 seconds or when you press Stop, leave the page or hide the tab."],
     ],
   },
 ];
@@ -45,7 +54,7 @@ export default function Help() {
   return (
     <main className="min-h-screen">
       <Nav />
-      <PageHead crumb="Help" dim="Questions," title="answered." intro="Everything about snapping, listening, reading along, recall and what happens to your data." />
+      <PageHead crumb="Help" dim="Questions," title="answered." intro="Find the reading, reflection and private study tools—and understand what happens to your data." />
       <div className="grid gap-16 px-6 pb-24 md:grid-cols-[220px_1fr] md:px-12">
         <nav className="label hidden flex-col gap-4 text-ink/55 md:flex">
           {TOPICS.map((t, i) => (

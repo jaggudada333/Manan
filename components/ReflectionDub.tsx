@@ -54,7 +54,7 @@ export function ReflectionDub({ clip, from, storageKey, disabled, onBegin }: { c
     finally { if (mounted.current) setBusy(false); }
   }
   const running = !!receipt && result?.state !== "ready" && result?.state !== "failed";
-  return <div className="mt-5 rounded-xl border border-ink/15 bg-paper p-4" aria-label="Share your understanding">
+  return <div id="page-sharing" tabIndex={-1} className="mt-5 scroll-mt-24 rounded-xl border border-ink/15 bg-paper p-4" aria-label="Share your understanding">
     <h3 className="font-serif text-xl">Tell your family what you understood</h3>
     <p className="mt-2 text-sm text-muted">Dub your recorded reflection into their language, with audio and subtitles. This uses your original recording; edits to the written note do not change the dub.</p>
     {clip ? <audio ref={player} aria-label="Your original reflection" className="mt-3 w-full" controls onPlay={onBegin} /> : <p className="mt-3 text-sm">Record a reflection above to begin.</p>}
