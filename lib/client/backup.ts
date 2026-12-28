@@ -214,8 +214,35 @@ function parseReflectionKey(key: string): { bookId: string; pageId: string; revi
   return { bookId, pageId, revision, to };
 }
 
+type LegacyReflection = { from: LangCode; to: LangCode; lines: string[] };
+
+function parseLegacyReflectionKey(key: string): LegacyReflection | null {
+  const prefix = "manan:reflection:v1:";
+  if (!key.startsWith(prefix)) return null;
+  const rest = key.slice(prefix.length);
+  const firstColon = rest.indexOf(":");
+  if (firstColon < 1) return null;
+  const secondColon = rest.indexOf(":", firstColon + 1);
+  if (secondColon < firstColon + 1) return null;
+  const from = rest.slice(0, firstColon);
+  const to = rest.slice(firstColon + 1, secondColon);
+  const suffix = rest.slice(secondColon + 1);
+  if (!isLang(from) || !isLang(to)) return null;
+  let lines: unknown;
+  try {
+    lines = JSON.parse(suffix);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(lines) || lines.length < 1 || lines.length > 40) return null;
+  if (!lines.every((line) => typeof line === "string" && line.trim().length > 0 && line.length <= 2_000)) return null;
+  const textLength = lines.reduce((total, line) => total + line.length, 0);
+  if (textLength > MAX_TEXT_BYTES) return null;
+  return { from, to, lines: lines as string[] };
+}
+
 function legacyReflectionKey(key: string): boolean {
-  return /^manan:reflection:v1:[^-:\\s]+:[^-:\\s]+:.+/u.test(key);
+  return parseLegacyReflectionKey(key) !== null;
 }
 
 function validatePageReflectionKey(key: string, library: SavedBook[]) {
@@ -309,6 +336,7 @@ export function prepareBackup(value: unknown): PreparedRestore {
       }
       if (rawItem.type === "json") {
         if (key.endsWith(":guide")) {
+          if (rawItem.value === null) continue;
           itemMap.set(key, rawItem.value);
           continue;
         }
@@ -400,6 +428,7 @@ export async function createBackup(): Promise<MananBackup> {
     if (value instanceof Blob) {
       items.push({ key, type: "blob", value: await blobToDataUrl(value) });
     } else if (value !== undefined) {
+      if (key.endsWith(":guide") && value === null) continue;
       items.push({ key, type: "json", value });
     }
   }

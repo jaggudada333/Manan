@@ -60,12 +60,38 @@ function fixture(bookId = "import-book", pageId = "import-page") {
       },
       { key: "manan:log", type: "json", value: { "2026-03-10": { pages: 1, wpm: [80] } } },
       { key: `manan:page-reflection:v1:${bookId}:${pageId}:1:hi-IN`, type: "json", value: "The library helps children choose stories." },
+      {
+        key: `manan:page-reflection:v1:${bookId}:${pageId}:1:hi-IN:guide`,
+        type: "json",
+        value: {
+          note: "The library helps children choose stories.",
+          guide: {
+            ideas: [{ idea: "The library helps children.", paragraph: 1, quote: "Children come in the morning." }],
+            recall: { q: "When do children visit?", a: "In the morning.", paragraph: 1, quote: "Children come in the morning." },
+          },
+        },
+      },
     ],
   };
 }
 
 async function setDb(page, values) {
   await page.evaluate(async (seed) => {
+    const restoreMedia = (value) => {
+      if (value && value.__blobType && typeof value.__blobBase64 === "string") {
+        const binary = atob(value.__blobBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new Blob([bytes], { type: value.__blobType });
+      }
+      if (Array.isArray(value)) return value.map(restoreMedia);
+      if (value && typeof value === "object") {
+        const out = {};
+        for (const [key, child] of Object.entries(value)) out[key] = restoreMedia(child);
+        return out;
+      }
+      return value;
+    };
     await new Promise((resolve, reject) => {
       const open = indexedDB.open("keyval-store");
       open.onupgradeneeded = () => {
@@ -76,7 +102,7 @@ async function setDb(page, values) {
         const tx = db.transaction("keyval", "readwrite");
         const store = tx.objectStore("keyval");
         store.clear();
-        for (const [key, value] of Object.entries(seed)) store.put(value, key);
+        for (const [key, value] of Object.entries(seed)) store.put(restoreMedia(value), key);
         tx.oncomplete = () => { db.close(); resolve(); };
         tx.onabort = tx.onerror = () => reject(tx.error ?? new Error("Fixture seed failed"));
       };
@@ -87,6 +113,25 @@ async function setDb(page, values) {
 
 async function snapshotDb(page) {
   return page.evaluate(async () => {
+    const mediaSnapshot = async (value) => {
+      if (value instanceof Blob) {
+        const bytes = new Uint8Array(await value.arrayBuffer());
+        let binary = "";
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        return { __blobType: value.type, __blobBytes: btoa(binary) };
+      }
+      if (Array.isArray(value)) {
+        const out = [];
+        for (const item of value) out.push(await mediaSnapshot(item));
+        return out;
+      }
+      if (value && typeof value === "object") {
+        const out = {};
+        for (const [key, child] of Object.entries(value)) out[key] = await mediaSnapshot(child);
+        return out;
+      }
+      return value;
+    };
     return new Promise((resolve, reject) => {
       const open = indexedDB.open("keyval-store");
       open.onsuccess = () => {
@@ -96,15 +141,14 @@ async function snapshotDb(page) {
         const keys = store.getAllKeys();
         const values = store.getAll();
         tx.oncomplete = () => {
-          const result = {};
-          for (let i = 0; i < keys.result.length; i++) {
-            const key = String(keys.result[i]);
-            const value = values.result[i];
-            if (value instanceof Blob) result[key] = { blob: [value.type, value.size] };
-            else result[key] = value;
-          }
-          db.close();
-          resolve(result);
+          (async () => {
+            const result = {};
+            for (let i = 0; i < keys.result.length; i++) {
+              result[String(keys.result[i])] = await mediaSnapshot(values.result[i]);
+            }
+            db.close();
+            resolve(result);
+          })();
         };
         tx.onabort = tx.onerror = () => reject(tx.error ?? new Error("Snapshot failed"));
       };
@@ -119,6 +163,16 @@ async function upload(page, backup, name = "fixture.json") {
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(backup)),
   });
+}
+
+async function exportJson(page) {
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export backup" }).click();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
 (async () => {
@@ -142,7 +196,7 @@ async function upload(page, backup, name = "fixture.json") {
       pages: [{
         id: "existing-page",
         number: 1,
-        photo: new Blob(["existing"], { type: "image/jpeg" }),
+        photo: { __blobType: "image/jpeg", __blobBase64: Buffer.from("existing-photo").toString("base64") },
         blocks: [{ id: "p1", text: "Existing source text.", box: [0, 0, 1, 0.5] }],
         original: [{ id: "p1", text: "Existing source text.", box: [0, 0.1, 1, 0.5] }],
         revision: 1,
@@ -157,15 +211,22 @@ async function upload(page, backup, name = "fixture.json") {
     }],
     "manan:cards": [{ id: "existing-card", q: "Existing?", a: "Yes.", book: "Existing", from: "mr-IN", to: "hi-IN", step: 0, due: 1710000000000, made: 1700000000000 }],
     "manan:log": { "2026-01-01": { pages: 1, wpm: [50] } },
+    "manan:page-reflection:v1:existing-book:existing-page:1:hi-IN:guide": null,
+    'manan:reflection:v1:mr-IN:hi-IN:["आमच्या गावात: एक वाचनालय.","शाळेनंतर बालक येतात: “पुस्तक”\\nयोग्य अर्थ"]': "समज: “Children”\\nदुसरी ओळ",
+    "manan:page-reflection:v1:existing-book:existing-page:1:hi-IN:clip": { __blobType: "audio/webm", __blobBase64: Buffer.from("fixture-recording").toString("base64") },
     "unrelated:keep": { keep: true },
   };
   await setDb(page, existing);
+
+  const exported = await exportJson(page);
+  assert.equal(exported.items.some((item) => item.key.endsWith(":guide") && item.value === null), false);
+  assert.equal(exported.items.some((item) => item.key.startsWith("manan:reflection:v1:mr-IN:hi-IN:")), true);
 
   const beforeInvalid = await snapshotDb(page);
   const nullCards = fixture("invalid-book", "invalid-page");
   nullCards.items.find((item) => item.key === "manan:cards").value = null;
   await upload(page, nullCards);
-  await page.getByRole("alert").filter({ hasText: /cards|library|array/i }).waitFor();
+  await page.locator('p[role="alert"]').filter({ hasText: /cards|library|array/i }).waitFor();
   assert.deepEqual(await snapshotDb(page), beforeInvalid);
   assert.equal(await page.getByRole("button", { name: "Merge backup" }).count(), 0);
 
@@ -185,6 +246,12 @@ async function upload(page, backup, name = "fixture.json") {
   const unsupported = fixture("unsupported", "unsupported-page");
   unsupported.version = 2;
   invalidCases.push(unsupported);
+  const malformedGuide = fixture("malformed-guide", "malformed-guide-page");
+  malformedGuide.items.find((item) => item.key.endsWith(":guide")).value = { guide: { bad: true } };
+  invalidCases.push(malformedGuide);
+  const unsupportedKey = fixture("unsupported-key", "unsupported-key-page");
+  unsupportedKey.items.push({ key: "manan:provider:receipt", type: "json", value: "excluded" });
+  invalidCases.push(unsupportedKey);
   for (const invalid of invalidCases) {
     await upload(page, invalid);
     await page.locator('p[role="alert"]').waitFor();
@@ -194,7 +261,7 @@ async function upload(page, backup, name = "fixture.json") {
   const malformedLate = fixture("late-book", "late-page");
   malformedLate.items.push({ key: "manan:cards", type: "json", value: [{ bad: true }] });
   await upload(page, malformedLate);
-  await page.getByRole("alert").filter({ hasText: /duplicate|cards|item/i }).waitFor();
+  await page.locator('p[role="alert"]').filter({ hasText: /duplicate|cards|item/i }).waitFor();
   assert.deepEqual(await snapshotDb(page), beforeInvalid);
 
   const validMerge = fixture("merge-book", "merge-page");
@@ -211,11 +278,52 @@ async function upload(page, backup, name = "fixture.json") {
   await upload(page, validMerge);
   await page.getByRole("button", { name: "Merge backup" }).waitFor();
   await page.getByRole("button", { name: "Merge backup" }).click();
-  await page.getByRole("alert").filter({ hasText: /conflict|existing|unchanged/i }).waitFor();
+  await page.locator('p[role="alert"]').filter({ hasText: /Restoration did not complete.*conflict|Restoration did not complete.*existing|Restoration did not complete.*unchanged/i }).waitFor();
   const afterConflict = await snapshotDb(page);
   assert.equal(afterConflict["manan:library:v1"].length, 2);
   assert.equal(afterConflict["manan:cards"].length, 2);
 
+  await setDb(page, existing);
+  const beforeMergeFailure = await snapshotDb(page);
+  await upload(page, fixture("merge-fail-book", "merge-fail-page"));
+  await page.getByRole("button", { name: "Merge backup" }).waitFor();
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.put;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (!failed && args[1] === "manan:library:v1") {
+        failed = true;
+        throw new DOMException("Fixture merge quota failure", "QuotaExceededError");
+      }
+      return original.apply(this, args);
+    };
+  });
+  await page.getByRole("button", { name: "Merge backup" }).click();
+  await page.locator('p[role="alert"]').filter({ hasText: /Restoration did not complete|unchanged/i }).waitFor();
+  assert.deepEqual(await snapshotDb(page), beforeMergeFailure);
+  assert.equal(await page.getByRole("status").filter({ hasText: /Backup restored/ }).count(), 0);
+
+  await page.reload();
+  await page.getByRole("heading", { name: "Your books, saved here." }).waitFor();
+  await setDb(page, existing);
+  const beforeAsyncMergeFailure = await snapshotDb(page);
+  await upload(page, fixture("async-merge-book", "async-merge-page"));
+  await page.getByRole("button", { name: "Merge backup" }).waitFor();
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = original.apply(this, args);
+      if (args[1] === "manan:cards") request.onsuccess = () => request.transaction.abort();
+      return request;
+    };
+  });
+  await page.getByRole("button", { name: "Merge backup" }).click();
+  await page.locator('p[role="alert"]').filter({ hasText: /Restoration did not complete|unchanged|aborted/i }).waitFor();
+  assert.deepEqual(await snapshotDb(page), beforeAsyncMergeFailure);
+  assert.equal(await page.getByRole("status").filter({ hasText: /Backup restored/ }).count(), 0);
+
+  await page.reload();
+  await page.getByRole("heading", { name: "Your books, saved here." }).waitFor();
   await setDb(page, existing);
   const validReplace = fixture("replace-book", "replace-page");
   await upload(page, validReplace);
@@ -246,8 +354,28 @@ async function upload(page, backup, name = "fixture.json") {
   });
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Replace local library" }).click();
-  await page.getByRole("alert").filter({ hasText: /Restoration did not complete|unchanged/i }).waitFor();
+  await page.locator('p[role="alert"]').filter({ hasText: /Restoration did not complete|unchanged/i }).waitFor();
   assert.deepEqual(await snapshotDb(page), beforeFailure);
+
+  await page.reload();
+  await page.getByRole("heading", { name: "Your books, saved here." }).waitFor();
+  await setDb(page, existing);
+  const beforeAsyncReplaceFailure = await snapshotDb(page);
+  await upload(page, validReplace);
+  await page.getByRole("button", { name: "Replace local library" }).waitFor();
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = original.apply(this, args);
+      if (args[1] === "manan:cards") request.onsuccess = () => request.transaction.abort();
+      return request;
+    };
+  });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Replace local library" }).click();
+  await page.locator('p[role="alert"]').filter({ hasText: /Restoration did not complete|unchanged|aborted/i }).waitFor();
+  assert.deepEqual(await snapshotDb(page), beforeAsyncReplaceFailure);
+  assert.equal(await page.getByRole("status").filter({ hasText: /Backup restored/ }).count(), 0);
 
   assert.deepEqual(errors, []);
   await browser.close();

@@ -53,4 +53,26 @@ check(()=>assert.equal(exported.schema,'manan-local-backup'));
 check(()=>assert.equal(exported.version,1));
 const prepared=backup.prepareBackup(exported);
 check(()=>assert(prepared.items.has(lib.LIBRARY_KEY)));
+const pageScopedGuide=`manan:page-reflection:v1:${first.book.id}:${first.page.id}:1:hi-IN:guide`;
+db.set(pageScopedGuide,null);
+const exportedWithNullGuide=JSON.parse(await backup.backupJson());
+check(()=>assert(!exportedWithNullGuide.items.some(item=>item.key===pageScopedGuide)));
+const legacyText='समज: “Children"\\nA second line: बालक';
+const legacyKey=`manan:reflection:v1:mr-IN:hi-IN:${JSON.stringify(['आमच्या गावात: एक वाचनालय.','शाळेनंतर बालक येतात: “पुस्तक”\\nयोग्य अर्थ'])}`;
+db.set(legacyKey,legacyText);
+const legacyExport=JSON.parse(await backup.backupJson());
+check(()=>assert(legacyExport.items.some(item=>item.key===legacyKey&&item.value===legacyText)));
+backup.prepareBackup(legacyExport);
+const currentLibrary=db.get(lib.LIBRARY_KEY);
+const remaining=Array.isArray(currentLibrary)&&currentLibrary.length?currentLibrary[0]:null;
+if(remaining&&remaining.pages.length){
+  const existingGuideKey=`manan:page-reflection:v1:${remaining.id}:${remaining.pages[0].id}:${remaining.pages[0].revision}:hi-IN:guide`;
+  db.set(existingGuideKey,null);
+  const existingNullExport=JSON.parse(await backup.backupJson());
+  check(()=>assert(!existingNullExport.items.some(item=>item.key===existingGuideKey)));
+  const compatibleGuideBackup={schema:'manan-local-backup',version:1,created:1,items:[...existingNullExport.items,{key:existingGuideKey,type:'json',value:null}]};
+  backup.prepareBackup(compatibleGuideBackup);
+  const malformedGuideBackup={schema:'manan-local-backup',version:1,created:1,items:[...existingNullExport.items,{key:existingGuideKey,type:'json',value:{guide:{bad:true}}}]};
+  check(()=>assert.throws(()=>backup.prepareBackup(malformedGuideBackup),/guide|evidence/u));
+}
 console.log(`PASS: ${count} library/source-revision checks; no network or provider calls.`);

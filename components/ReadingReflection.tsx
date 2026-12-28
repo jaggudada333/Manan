@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { get, set } from "idb-keyval";
+import { del, get, set } from "idb-keyval";
 import { post, reply } from "@/lib/client/api";
 import { addCards, loadCards } from "@/lib/client/store";
 import { Recorder } from "@/lib/client/voice";
@@ -46,7 +46,7 @@ export function ReadingReflection({ lines, from, to, book, onLocate, onBegin, st
     return () => { mounted.current = false; if (timer.current) clearTimeout(timer.current); const rec = recorder.current; recorder.current = null; if (rec) void rec.stop(); };
   }, [key, lines, source.pageId, source.sourceRevision, to, legacyKey, storageKey]);
   useEffect(() => { onBusyChange?.(busy || live || agentBusy || dubBusy); return () => onBusyChange?.(false); }, [busy, live, agentBusy, dubBusy, onBusyChange]);
-  function edit(value: string) { setNote(value); setGuide(null); setKept(false); setStatus(""); void set(key, value).catch(() => { if (mounted.current) setError("Could not save this draft. Copy it before leaving."); }); void set(`${key}:guide`, null).catch(() => {}); }
+  function edit(value: string) { setNote(value); setGuide(null); setKept(false); setStatus(""); void set(key, value).catch(() => { if (mounted.current) setError("Could not save this draft. Copy it before leaving."); }); void del(`${key}:guide`).catch(() => {}); }
   async function finish() {
     const rec = recorder.current; if (!rec) return;
     recorder.current = null; if (timer.current) clearTimeout(timer.current);

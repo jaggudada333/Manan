@@ -224,6 +224,8 @@ Open **Your books** to resume a saved page, rename a book or delete a page or bo
 
 Manan supports the version-1 `manan-local-backup` JSON format. Imports are decoded and validated completely before a write begins: library and card relationships, source revisions, language codes, page numbering, timestamps, coordinates, reading logs and supported media are checked. Page photos and supported recording blobs must be included as media items. Malformed base64, unsupported media types, oversized items, duplicate keys or IDs, unsupported keys and excluded authentication/provider fields are rejected.
 
+Cleared optional evidence entries are omitted from exports. Existing `null` guide entries remain compatible and are ignored rather than converted into evidence. Legacy reflection keys support supported source/thinking language pairs and preserve the JSON-encoded page-text suffix.
+
 Merge preserves unrelated local keys and existing books, and rejects conflicting book or page IDs instead of overwriting them. Replace removes only keys owned by Manan and restores the replacement. Both operations use one native IndexedDB readwrite transaction in the `keyval-store/keyval` database. Success is reported only after `transaction.oncomplete`; validation, decoding, quota, write or transaction-abort failures leave the existing Manan data unchanged.
 
 Provider receipts, owner codes, authentication cookies, signed URLs and API keys are never included in exports or accepted as supported backup keys. Restore has been tested with real disposable IndexedDB databases for malformed late items, merge conflicts and write failures after mutations begin. Browser storage quotas and failures outside the indexed transaction remain browser-dependent limitations.
