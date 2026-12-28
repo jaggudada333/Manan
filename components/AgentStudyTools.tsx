@@ -10,7 +10,7 @@ import type { LangCode } from "@/lib/languages";
 
 type FileItem = { id: string; name: string };
 type ReviewStatus = { text: string; files: FileItem[]; state: string };
-export function AgentStudyTools({ lines, to, book, note, storageKey, disabled, onBegin, onBusyChange }: { lines: string[]; to: LangCode; book: string; note: string; storageKey: string; disabled: boolean; onBegin: () => void; onBusyChange: (busy: boolean) => void }) {
+export function AgentStudyTools({ lines, to, book, note, storageKey, disabled, onBegin, onBusyChange, source = {} }: { lines: string[]; to: LangCode; book: string; note: string; storageKey: string; disabled: boolean; onBegin: () => void; onBusyChange: (busy: boolean) => void; source?: { bookId?: string; pageId?: string; sourceRevision?: number } }) {
   const [access, setAccess] = useState({ enabled: false, unlocked: false, ready: false });
   const [code, setCode] = useState(""), [error, setError] = useState("");
   const [authBusy, setAuthBusy] = useState(false), [voiceState, setVoiceState] = useState("Stopped"), [voiceLive, setVoiceLive] = useState(false), [muted, setMuted] = useState(false);
@@ -25,13 +25,13 @@ export function AgentStudyTools({ lines, to, book, note, storageKey, disabled, o
   useEffect(() => {
     mounted.current = true;
     void fetch("/api/agents/access").then(reply<{ enabled: boolean; unlocked: boolean }>).then((value) => { if (mounted.current) setAccess({ ...value, ready: true }); }).catch(() => { if (mounted.current) setAccess({ enabled: false, unlocked: false, ready: true }); });
-    void loadCards().then((all) => { if (mounted.current) setCards(all.filter((card) => card.book === book && card.to === to).slice(-12).reverse()); }).catch(() => {});
+    void loadCards().then((all) => { if (mounted.current) setCards(all.filter((card) => (source.bookId ? card.bookId === source.bookId : card.book === book) && card.to === to).slice(-12).reverse()); }).catch(() => {});
     void Promise.resolve().then(() => { if (mounted.current) { try { const saved = sessionStorage.getItem(savedKey) || ""; setReceipt(saved); setReviewPending(!!saved); } catch {} } });
     const stop = () => { void voice.current?.stop(); };
     const hide = () => { if (window.document.hidden) stop(); };
     window.addEventListener("pagehide", stop); window.addEventListener("manan:stop-speech", stop); window.document.addEventListener("visibilitychange", hide);
     return () => { mounted.current = false; request.current?.abort(); void voice.current?.stop(); window.removeEventListener("pagehide", stop); window.removeEventListener("manan:stop-speech", stop); window.document.removeEventListener("visibilitychange", hide); };
-  }, [book, to, savedKey]);
+  }, [book, to, savedKey, source.bookId]);
   async function unlock(event: React.FormEvent) {
     event.preventDefault(); setAuthBusy(true); setError("");
     try { await post("/api/agents/access", { code }); setCode(""); if (mounted.current) setAccess({ enabled: true, unlocked: true, ready: true }); }

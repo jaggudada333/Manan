@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import ts from 'typescript';
+import {createRequire} from 'node:module';
+const req=createRequire(import.meta.url),db=new Map();let writes=Promise.resolve();
+const idb={get:async k=>structuredClone(db.get(k)),set:async(k,v)=>{db.set(k,structuredClone(v))},update:(k,fn)=>{const job=writes.then(()=>{const next=fn(structuredClone(db.get(k)));db.set(k,structuredClone(next))});writes=job.catch(()=>{});return job;}};
+const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const m={exports:{}};cache.set(file,m.exports);const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(js,{module:m,exports:m.exports,crypto,Blob,Date,require:n=>n==='idb-keyval'?idb:n.startsWith('.')?load(path.resolve(path.dirname(file),n)+'.ts'):n.startsWith('@/')?load(n.slice(2)+'.ts'):req(n)});return m.exports}
+const lib=load('lib/client/library.ts'),store=load('lib/client/store.ts');let count=0;const check=(fn)=>{fn();count++};
+const blocks=[{id:'p1',text:'Children come in the morning.',box:[0,.1,1,.2]}];
+const first=await lib.addPage(null,'Reader','mr-IN','hi-IN',new Blob(['photo']),blocks);
+check(()=>assert.equal(first.page.checked,false));
+await Promise.all([lib.addPage(first.book.id,'ignored','mr-IN','hi-IN',new Blob(['2']),blocks),lib.addPage(first.book.id,'ignored','mr-IN','hi-IN',new Blob(['3']),blocks)]);
+check(()=>assert.equal(db.get(lib.LIBRARY_KEY)[0].pages.length,3));
+check(()=>assert.deepEqual(Array.from(db.get(lib.LIBRARY_KEY)[0].pages,p=>p.number),[1,2,3]));
+await assert.rejects(lib.addPage('missing','lost','mr-IN','hi-IN',new Blob(),blocks));count++;
+for(const drafts of [[''],['x'.repeat(2001)],[],Array(2).fill('extra')]){check(()=>assert.throws(()=>lib.correctedBlocks(blocks,drafts)))}
+check(()=>assert.throws(()=>lib.correctedBlocks(Array(9).fill(blocks[0]),Array(9).fill('a'.repeat(1900)))));
+const corrected=lib.applyCorrection(first.page,['Children come after school.']);
+check(()=>assert.equal(corrected.revision,2));check(()=>assert.equal(corrected.checked,true));check(()=>assert.equal(corrected.original[0].text,blocks[0].text));check(()=>assert.deepEqual(Array.from(corrected.blocks[0].box),[0,.1,1,.2]));
+check(()=>assert.equal(lib.applyCorrection(corrected,[' Children come after school. ']).revision,2));
+await store.addCards([{q:'When?',a:'Morning',book:'Reader',from:'mr-IN',to:'hi-IN',bookId:first.book.id,pageId:first.page.id,sourceRevision:1},{q:'Legacy?',a:'Still here',book:'Old book',from:'mr-IN',to:'hi-IN'}]);
+check(()=>assert.equal((db.get('manan:cards')).length,2));
+await lib.updatePage(first.book.id,first.page.id,()=>corrected);
+check(()=>assert.equal((db.get(lib.LIBRARY_KEY)[0].pages[0]).blocks[0].text,'Children come after school.'));
+const visible=await store.loadCards();check(()=>assert.equal(visible.length,1));check(()=>assert.equal(visible[0].q,'Legacy?'));
+const current={q:'When?',a:'After school',book:'Reader',from:'mr-IN',to:'hi-IN',bookId:first.book.id,pageId:first.page.id,sourceRevision:2};await Promise.all([store.addCards([current]),store.addCards([current])]);
+check(()=>assert.equal((db.get('manan:cards')).filter(c=>c.sourceRevision===2).length,1));
+await lib.updatePage(first.book.id,first.page.id,p=>({...p,step:'explain',paragraph:0}));check(()=>assert.equal(db.get(lib.LIBRARY_KEY)[0].pages[0].step,'explain'));
+check(()=>assert.notEqual(lib.reflectionKey(first.book.id,first.page,'hi-IN'),lib.reflectionKey(first.book.id,corrected,'hi-IN')));
+const word={word:'Library',meaning:'Place for books',book:'Reader',from:'mr-IN',to:'hi-IN',bookId:first.book.id,pageId:first.page.id,sourceRevision:2};
+await Promise.all([store.addWord(word),store.addWord(word)]);check(()=>assert.equal(db.get('manan:cards').filter(c=>c.kind==='word'&&c.q==='Library').length,1));
+const beforeWords=db.get('manan:cards').length;await store.addWord({...word,to:'en-IN'});check(()=>assert.equal(db.get('manan:cards').length,beforeWords+1));
+const target=(await store.loadCards()).find(c=>c.sourceRevision===2&&c.kind!=='word');await Promise.all([store.review(target.id,3),store.addCards([{...current,q:'Another question?'}])]);
+check(()=>assert(db.get('manan:cards').some(c=>c.q==='Another question?')));check(()=>assert.equal(db.get('manan:cards').find(c=>c.id===target.id).lastReview.level,3));
+console.log(`PASS: ${count} library/source-revision checks; no network or provider calls.`);

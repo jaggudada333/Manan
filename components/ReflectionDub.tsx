@@ -6,7 +6,7 @@ import { post, reply } from "@/lib/client/api";
 import { reflectionWav } from "@/lib/client/reflection-audio";
 
 type Result = { state: "processing" | "ready" | "failed"; progress: number; audio: string | null; subtitles: string | null; to: LangCode };
-export function ReflectionDub({ clip, from, storageKey, disabled, onBegin }: { clip: Blob | null; from: LangCode; storageKey: string; disabled: boolean; onBegin: () => void }) {
+export function ReflectionDub({ clip, from, storageKey, disabled, onBegin, onBusyChange }: { clip: Blob | null; from: LangCode; storageKey: string; disabled: boolean; onBegin: () => void; onBusyChange?: (busy: boolean) => void }) {
   const [to, setTo] = useState<LangCode>(from === "hi-IN" ? "mr-IN" : "hi-IN");
   const player = useRef<HTMLAudioElement | null>(null);
   const [receipt, setReceipt] = useState("");
@@ -14,6 +14,7 @@ export function ReflectionDub({ clip, from, storageKey, disabled, onBegin }: { c
   const [busy, setBusy] = useState(false), [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
   const mounted = useRef(true);
+  useEffect(() => { onBusyChange?.(busy || checking); return () => onBusyChange?.(false); }, [busy, checking, onBusyChange]);
   useEffect(() => {
     mounted.current = true;
     void Promise.resolve().then(() => { if (mounted.current) { try { setReceipt(sessionStorage.getItem(`${storageKey}:dub`) || ""); } catch {} } });

@@ -1,4 +1,4 @@
-import { get, set } from "idb-keyval";
+import { get, set, update } from "idb-keyval";
 
 export type Card = {
   id: string;
@@ -11,6 +11,9 @@ export type Card = {
   step: number; // index into GAPS
   due: number; // epoch ms
   made: number;
+  bookId?: string;
+  pageId?: string;
+  sourceRevision?: number;
   lastReview?: { level: number; at: number }; // Only an actual recorded review, never inferred from scheduling.
 };
 
@@ -19,39 +22,52 @@ const GAPS = [1, 3, 7, 16, 35];
 const KEY = "manan:cards";
 
 export async function loadCards(): Promise<Card[]> {
-  return ((await get(KEY)) as Card[] | undefined) ?? [];
+  const cards = ((await get(KEY)) as Card[] | undefined) ?? [];
+  const scoped = cards.some((c) => c.bookId && c.pageId);
+  if (!scoped) return cards; // Existing unscoped cards remain compatible.
+  const { loadLibrary } = await import("./library");
+  const books = await loadLibrary();
+  return cards.filter((c) => !c.bookId || !c.pageId || books.find((b) => b.id === c.bookId)?.pages.some((p) => p.id === c.pageId && p.revision === c.sourceRevision));
 }
 
 export async function addCards(cards: Omit<Card, "id" | "step" | "due" | "made">[]) {
-  const all = await loadCards();
   const now = Date.now();
-  for (const c of cards) all.push({ ...c, id: crypto.randomUUID(), step: 0, due: now + GAPS[0] * DAY, made: now });
-  await set(KEY, all);
-  return all;
+  await update<Card[]>(KEY, (all = []) => {
+    for (const c of cards) {
+      if (all.some((old) => old.bookId === c.bookId && old.pageId === c.pageId && old.sourceRevision === c.sourceRevision && old.book === c.book && old.from === c.from && old.to === c.to && old.kind === c.kind && old.q === c.q && old.a === c.a)) continue;
+      all.push({ ...c, id: crypto.randomUUID(), step: 0, due: now + GAPS[0] * DAY, made: now });
+    }
+    return all;
+  });
+  return loadCards();
 }
 
 // Moves a card along the schedule after a recall graded 0 to 3. Returns days until it comes back.
 export async function review(id: string, level: number): Promise<number> {
   if (!Number.isInteger(level) || level < 0 || level > 3) throw new Error("Invalid recall assessment.");
-  const all = await loadCards();
-  const card = all.find((c) => c.id === id);
-  if (!card) return 0;
-  card.step = level >= 2 ? Math.min(card.step + (level === 3 ? 2 : 1), GAPS.length - 1) : 0;
-  const days = level === 0 ? 1 : GAPS[card.step];
-  card.due = Date.now() + days * DAY;
-  card.lastReview = { level, at: Date.now() };
-  await set(KEY, all);
+  if (!(await loadCards()).some((c) => c.id === id)) return 0;
+  let days = 0;
+  await update<Card[]>(KEY, (all = []) => {
+    const card = all.find((c) => c.id === id);
+    if (!card) return all;
+    card.step = level >= 2 ? Math.min(card.step + (level === 3 ? 2 : 1), GAPS.length - 1) : 0;
+    days = level === 0 ? 1 : GAPS[card.step];
+    card.due = Date.now() + days * DAY; card.lastReview = { level, at: Date.now() };
+    return all;
+  });
   return days;
 }
 
 // Saves a looked-up word so recall can ask about it later. Ignores words already saved.
-export async function addWord(w: { word: string; meaning: string; book: string; from: string; to: string }) {
-  const all = await loadCards();
-  if (all.some((c) => c.kind === "word" && c.q === w.word && c.from === w.from)) return false;
-  const now = Date.now();
-  all.push({ id: crypto.randomUUID(), kind: "word", q: w.word, a: w.meaning, book: w.book, from: w.from, to: w.to, step: 0, due: now + DAY, made: now });
-  await set(KEY, all);
-  return true;
+export async function addWord(w: { word: string; meaning: string; book: string; from: string; to: string; bookId?: string; pageId?: string; sourceRevision?: number }) {
+  let added = false;
+  await update<Card[]>(KEY, (all = []) => {
+    if (all.some((c) => c.kind === "word" && c.q === w.word && c.from === w.from && c.to === w.to && c.bookId === w.bookId && c.pageId === w.pageId && c.sourceRevision === w.sourceRevision)) return all;
+    const now = Date.now(); added = true;
+    all.push({ id: crypto.randomUUID(), kind: "word", q: w.word, a: w.meaning, book: w.book, from: w.from, to: w.to, bookId: w.bookId, pageId: w.pageId, sourceRevision: w.sourceRevision, step: 0, due: now + DAY, made: now });
+    return all;
+  });
+  return added;
 }
 
 export async function dueCards(): Promise<Card[]> {

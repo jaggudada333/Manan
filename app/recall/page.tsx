@@ -15,6 +15,7 @@ type Result = { said: string; level: number; days: number };
 const VERDICT = ["Not this time", "A little", "Mostly there", "Got it"];
 
 export default function RecallPage() {
+  const [bookFilter, setBookFilter] = useState<string | null>(null);
   const [all, setAll] = useState<Card[] | null>(null);
   const [queue, setQueue] = useState<Card[]>([]);
   const [result, setResult] = useState<Result | null>(null);
@@ -25,6 +26,9 @@ export default function RecallPage() {
 
   useEffect(() => {
     Promise.all([loadCards(), dueCards()]).then(([cards, due]) => {
+      const filter = new URLSearchParams(window.location.search).get("book");
+      setBookFilter(filter);
+      if (filter) { cards = cards.filter((c) => c.bookId === filter); due = due.filter((c) => c.bookId === filter); }
       setAll(cards);
       setQueue(due);
       const now = Date.now();
@@ -73,6 +77,7 @@ export default function RecallPage() {
         <h1 className="font-serif text-5xl leading-[1.05] tracking-tight">
           What do you remember<span className="text-maroon">?</span>
         </h1>
+        {bookFilter && <p className="text-sm text-muted">Reviewing this book only. <Link href="/recall" className="text-maroon underline">All books and older cards</Link> · <Link href="/read" className="text-maroon underline">Back to your books</Link></p>}
         <ReadingStats />
 
         {all === null ? null : !card ? (

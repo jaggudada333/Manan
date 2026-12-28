@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Recorder, stopVoice, unlockAudio } from "@/lib/client/voice";
 
 type Props = {
@@ -8,39 +8,51 @@ type Props = {
   busy?: boolean;
   onClip: (clip: Blob, ms: number) => void;
   onError: (message: string) => void;
+  onRecordingChange?: (live: boolean) => void;
   className?: string;
 };
 
 // Hold to speak, let go to send. Easier than tap-to-start for shaky hands and noisy rooms.
-export function HoldToTalk({ label, busy, onClip, onError, className = "" }: Props) {
+export function HoldToTalk({ label, busy, onClip, onError, onRecordingChange, className = "" }: Props) {
   const rec = useRef<Recorder | null>(null);
   const started = useRef(0);
   const [live, setLive] = useState(false);
 
+  const sequence = useRef(0);
+  const ready = useRef<Promise<void> | null>(null);
+  useEffect(() => () => { sequence.current++; const recording = rec.current; rec.current = null; void recording?.stop(); onRecordingChange?.(false); }, [onRecordingChange]);
+
   async function down(e: React.PointerEvent) {
-    if (busy || live) return;
+    if (busy || rec.current) return;
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    unlockAudio();
-    stopVoice();
+    unlockAudio(); stopVoice();
+    const recording = new Recorder(), token = ++sequence.current;
+    rec.current = recording; started.current = Date.now();
+    setLive(true); onRecordingChange?.(true);
     try {
-      rec.current = new Recorder();
-      started.current = Date.now();
-      setLive(true);
-      await rec.current.start();
+      ready.current = recording.start();
+      await ready.current;
+      if (sequence.current !== token) await recording.stop();
     } catch {
-      setLive(false);
+      if (sequence.current !== token) return;
+      rec.current = null; setLive(false); onRecordingChange?.(false);
       onError("Allow the microphone to ask out loud.");
     }
   }
 
   async function up() {
-    if (!live || !rec.current) return;
-    setLive(false);
-    const clip = await rec.current.stop();
-    rec.current = null;
-    const ms = Date.now() - started.current;
-    if (ms < 500) return onError("Hold the button while you speak.");
-    onClip(clip, ms);
+    const recording = rec.current;
+    if (!recording) return;
+    // Keep source navigation locked until pending permission and microphone cleanup finish.
+    try {
+      await ready.current;
+      if (rec.current !== recording) return;
+      rec.current = null; sequence.current++;
+      const clip = await recording.stop(), ms = Date.now() - started.current;
+      setLive(false); onRecordingChange?.(false);
+      if (ms < 500) return onError("Hold the button while you speak.");
+      onClip(clip, ms);
+    } catch { rec.current = null; setLive(false); onRecordingChange?.(false); }
   }
 
   return (

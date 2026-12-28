@@ -10,6 +10,8 @@ const TOPICS: { title: string; items: [string, string][] }[] = [
     title: "Getting started",
     items: [
       ["How do I take a good photo of a page?", "Lay the book flat in daylight, hold the phone straight above it and fill the screen with one page. Shadows across the text and pages photographed at a steep angle are the most common reasons for missed lines."],
+      ["Can I continue a book later?", "Yes. Give the book a title, scan a page and check its text. Your books lets you resume a saved page or add the next one. The language pair is fixed for that book. Everything stays on this browser; there is no cross-device sync."],
+      ["Can I fix a scanning mistake?", "Yes. Check page text appears after scanning. Edit each paragraph locally, then Confirm text and read. Correct page text lets you return later. Changes clear old AI results and exclude recall cards tied to the old version; your saved reflection is preserved for rechecking."],
       ["Do I need an account?", "No. Open the site, snap a page and listen. Nothing asks for your name, email or phone number."],
       ["Can I use it like an app?", "Yes. In Chrome on Android tap ⋮ then “Add to Home screen”. On iPhone, in Safari tap Share then “Add to Home Screen”."],
     ],
@@ -34,17 +36,17 @@ const TOPICS: { title: string; items: [string, string][] }[] = [
   {
     title: "Reflections and study tools",
     items: [
-      ["Where are the new reading tools?", "Load a page on Read, then scroll to “What did this page mean to you?”. You can record or type a reflection, connect ideas to exact page quotes and keep a question for recall. Dictate cleans recorded notes; Token Factory / Gemma 4 builds the evidence map."],
+      ["Where are the new reading tools?", "Create or resume a book on Read, check the extracted text, then choose Explain. You can record or type a reflection, connect ideas to exact page quotes and keep a question for recall. Dictate cleans recorded notes; Token Factory / Gemma 4 builds the evidence map."],
       ["Can I share my own explanation in another language?", "Record a reflection, choose your family’s language and select “Create translated audio + subtitles”. Content Studio uses the original recording, not later edits to the note. Check status to retrieve the existing result instead of generating again. Review the translation before sharing."],
-      ["Where are Voice Agents and Cowork?", "Below the reflection, open “A conversation, then a plan”. These are private tools and require the owner’s access code. Voice Agents provides a short page-based teach-back conversation in Hindi, Marathi or English. Cowork creates a review from the page and only the additional notes, conversation turns and recall items you select."],
+      ["Where are Voice Agents and Cowork?", "In Explain, expand “Optional: family audio and private study tools”, then find “A conversation, then a plan”. These are private tools and require the owner’s access code. Voice Agents provides a short page-based teach-back conversation in Hindi, Marathi or English. Cowork creates a review from the page and only the additional notes, conversation turns and recall items you select."],
       ["Does Cowork always create a Word document?", "No. A brief text review is the default. Select the Word checkbox only when you need a document. After a reload or an interrupted wait, use “Check existing review” before generating another review. Stopping the browser wait may not stop provider processing or charges."],
     ],
   },
   {
     title: "Privacy",
     items: [
-      ["Where do my photos go?", "The photo is sent to Sarvam AI to read the text and is not stored by Manan. Recorded speech is sent to Sarvam for the action you choose: transcription, a reflection, translated audio or a voice conversation. Explicit Cowork reviews send the page and selected context to the private provider account, where conversation history and artifacts can remain."],
-      ["Where are my pages, cards and streak kept?", "Saved cards, word-bank items, reflections and streak data stay in this browser. Clearing site data removes them. If you explicitly include material in an agent review, a copy is sent to Sarvam and can remain in that private conversation."],
+      ["Where do my photos go?", "The photo is saved locally in this browser with its book and page so you can resume without scanning again. It is also sent to Sarvam AI for text extraction. Manan does not keep a separate application-server copy. Recorded speech is sent to Sarvam for the action you choose: transcription, a reflection, translated audio or a voice conversation. Explicit Cowork reviews send the page and selected context to the private provider account, where conversation history and artifacts can remain."],
+      ["Where are my pages, cards and streak kept?", "Books, page photos, corrected text, reading position, reflections, recorded reflection clips, evidence maps, cards, word-bank items and streak data stay in this browser. Clearing site data removes them. If you explicitly include material in an agent review, a copy is sent to Sarvam and can remain in that private conversation."],
       ["When is the microphone on?", "Hold-to-talk records while pressed. Reflection recording runs until you stop or reaches its 25-second limit. Private teach-back starts only after you press Start and grant permission; it stops after 90 seconds or when you press Stop, leave the page or hide the tab."],
     ],
   },

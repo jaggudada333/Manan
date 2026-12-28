@@ -5,7 +5,7 @@ Manan helps a reader move from understanding a printed page to retrieving its id
 ## Public core flow
 
 1. Open the live `/read` page. Pick book language Marathi and thinking language Hindi or English, then load the sample page. OCR requires provider access; there is no fabricated answer or silent offline substitute.
-2. Use **Your page, your next step** to navigate between workflows. These links make no generation requests.
+2. Name a book, scan/load a page, check its extracted text and confirm it. Use **Read → Explain → Review** to navigate; these buttons make no generation requests. Your books resumes saved pages without another OCR call. Expand optional tools inside Explain to find family audio and the private agents.
 3. Try narration in Both mode. Tap a word to inspect its meaning. Spoken Q&A should answer from the loaded page; compare its answer with that page.
 4. Under **Reflect & find evidence**, type a reflection about an actual paragraph. Choose **Connect ideas to evidence**. Check its exact quotation, use **Find paragraph**, then inspect the question and separate answer/evidence.
 5. Keep that question, open Recall, and choose **Practise anyway** to exercise it now instead of waiting until tomorrow. A real assessment is saved as the last recall result. Older unreviewed cards do not acquire invented grades.
