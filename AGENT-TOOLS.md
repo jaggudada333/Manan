@@ -9,6 +9,7 @@ Set the following in `.env.local` for development and in the deployment's server
 ```dotenv
 AGENT_TOOLS_ENABLED=true
 MANAN_AGENT_ACCESS_CODE=choose-a-private-code-of-at-least-16-characters
+SARVAM_VOICE_API_KEY=your-voice-agents-workspace-key
 SARVAM_VOICE_ORG_ID=your-organisation-id
 SARVAM_VOICE_WORKSPACE_ID=your-workspace-id
 SARVAM_VOICE_APP_ID=your-voice-agent-id
@@ -16,7 +17,7 @@ SARVAM_COWORK_AGENT_ID=your-existing-private-cowork-agent-id
 AGENT_DAILY_START_LIMIT=4
 ```
 
-`SARVAM_API_KEY` is the existing provider key. `AGENT_SIGNING_SECRET` is an optional dedicated receipt-signing secret; otherwise the key signs receipts with a separate domain prefix. Never use `NEXT_PUBLIC_` for either secret or the access code. A random local access code was generated without printing it; the owner can read/change `MANAN_AGENT_ACCESS_CODE` in their own `.env.local`. No key or access code is committed to the repository.
+`SARVAM_API_KEY` is the existing general API/Cowork key. Voice Agents separately requires `SARVAM_VOICE_API_KEY` from the selected Indus workspace; there is no fallback to the general key. A missing workspace key is rejected before consuming a start allowance. `AGENT_SIGNING_SECRET` is an optional dedicated receipt-signing secret; otherwise the key signs receipts with a separate domain prefix. Never use `NEXT_PUBLIC_` for either secret or the access code. A random local access code was generated without printing it; the owner can read/change `MANAN_AGENT_ACCESS_CODE` in their own `.env.local`. No key or access code is committed to the repository.
 
 The agent IDs and browser configuration are recorded in [AGENT-SETUP.md](AGENT-SETUP.md). Cowork's access remains **Private: only you**; Slack and public sharing are off. Website requests run server-side using the owner's API key. This is an owner-only prototype, not a public multi-user Cowork service. Keep the access code private.
 
@@ -66,11 +67,13 @@ npm run lint
 npm run build
 ```
 
-The 55 agent checks exercise the real handlers with mocked providers: owner access, origin checks, malformed input, signed/bound/expired receipts, fixed voice-agent scope, duplicate leases, cooldown/daily counters, Unicode streaming, exclusion of reasoning events, artifact membership, result recovery and actual recall-outcome storage. Mocked tests do not establish live provider behavior. Record live/browser results separately and do not claim that every language or human microphone setup has been tested.
+The 59 agent checks exercise the real handlers with mocked providers: owner access, origin checks, malformed input, signed/bound/expired receipts, fixed voice-agent scope, duplicate leases, cooldown/daily counters, Unicode streaming, exclusion of reasoning events, artifact membership, result recovery and actual recall-outcome storage. Mocked tests do not establish live provider behavior. Record live/browser results separately and do not claim that every language or human microphone setup has been tested.
 
 
 ### Recorded results
 
-All 123 focused checks/tests (55 agents, 20 reading, 44 dubbing, 4 model-output), TypeScript, lint and the production build passed. Mocked Chromium workflows passed for access, no automatic microphone/generation, audio scheduling, Stop cleanup, selected review inputs, recovery after reload without another generation, mobile overflow and permission denial before session creation.
+The latest 59 agent checks, TypeScript and lint passed. The other 68 checks (20 reading, 44 dubbing, 4 model-output) passed earlier. The production build passed before the authentication/routing fixes; it was not repeated against the running development server. Mocked Chromium workflows passed for access, no automatic microphone/generation, audio scheduling, Stop cleanup, selected review inputs, recovery after reload without another generation, mobile overflow and permission denial before session creation.
 
-The live website voice test failed before opening audio: the runtime returned HTTP 401, `Invalid API key format.` The existing general API key must not be assumed to be a valid Voice Agents workspace key. Resolve provider authentication before enabling production voice sessions. No subsequent live Cowork website generation was completed. Cowork provider-side playground generation and read access were verified separately; they do not prove the complete website workflow. Human microphone quality, live barge-in and document visual layout remain unverified.
+The earlier voice 401 was resolved by adding the separate Voice Agents workspace key. Runtime authentication returned HTTP 200. One short live Chromium session through Manan received PCM agent audio, scheduled playback and released every microphone track on Stop. The test used a recorded microphone fixture, not a human microphone; live barge-in, human audio quality and all configured languages remain unverified.
+
+Cowork's earlier 409 was caused by sending a Cowork-created agent with `X-Panja-Origin: managed_agents`, which selects the separate versioned Managed Agents runtime. The Cowork client now omits that origin and keeps the existing `cowork_agent` and user-only scope. No replacement agent or public sharing was created. One actual brief website review passed: exact source quotations, correction of the selected morning misconception, observed count versus policy distinction, proportionate sessions and separate questions/answer key. History showed zero tool-call parts. Reload/status recovered the same result with no second generation, mobile layout had no horizontal overflow and no browser runtime errors occurred. The real download handler retrieved the previously generated DOCX (13,035 bytes) without creating a new document. DOCX visual layout remains unverified locally.

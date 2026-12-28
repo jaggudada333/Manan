@@ -9,6 +9,7 @@ export async function POST(req: Request) {
     const sid = owner(req); limit(req, "agent-voice-start", 3);
     const body = await readJson(req, 14000), lines = pageLines(body.lines);
     if (!lines || lines.join("\n").length > 8000 || !["hi-IN", "mr-IN", "en-IN"].includes(String(body.to)) || typeof body.book !== "string" || body.book.length > 200) throw new HttpError(400, "Load a short page and choose Hindi, Marathi or English first.");
+    if (!process.env.SARVAM_VOICE_API_KEY?.trim()) throw new HttpError(503, "Add the Voice Agents workspace key in the server configuration before starting voice sessions.");
     const ids = agentIds(); claimStart("voice", body.requestId);
     const language = langName(String(body.to)), id = randomUUID();
     const greeting = body.to === "hi-IN" ? "नमस्ते! इस पन्ने से आपने क्या समझा, अपने शब्दों में बताइए।" : body.to === "mr-IN" ? "नमस्कार! या पानातून काय समजले ते तुमच्या शब्दांत सांगा." : "Hello! Tell me in your own words what you understood from this page.";

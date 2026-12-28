@@ -159,7 +159,7 @@ flowchart LR
 | Dictate | Editable, cleaned spoken reading reflections |
 | Content Studio | Translated reflection audio and SRT subtitles for family |
 
-These nine categories describe the established integrations. This checkout also adds **private, experimental Voice Agents and Cowork workflows**, described below. Their website handlers and mocked browser flows are implemented, but live website verification is incomplete: Voice Agents rejected the configured key with HTTP 401 (invalid API key format), and the final live Cowork website test was not completed. They are not claimed as two additional fully verified products or guaranteed hackathon points. The public app reflects the last deployed revision.
+These nine categories describe the established integrations. This checkout also adds **private, experimental Voice Agents and Cowork workflows**, described below. Their handlers, mocked browser flows and short live website checks pass: Voice Agents received audio and stopped cleanly; Cowork generated a brief source-linked review, recovered it after reload and served an existing document download. These remain owner-only experimental workflows; human microphone quality, live barge-in and every configured language have not been verified. Product counts do not guarantee hackathon points. The public app reflects the last deployed revision.
 
 ## Sarvam AI API Reference
 
@@ -304,14 +304,14 @@ Record a reflection, review the original audio, choose a different language, and
 
 After loading a page, **A conversation, then a plan** offers two owner-only workflows:
 
-- **Voice Agents teach-back:** explain the numbered page aloud, receive short questions and page-based corrections, and keep a readable conversation transcript. The browser client supports Stop, Mute, microphone cleanup and a 90-second session timer. Hindi, Marathi and English are configured; live website audio is still blocked by runtime authentication.
+- **Voice Agents teach-back:** explain the numbered page aloud, receive short questions and page-based corrections, and keep a readable conversation transcript. The browser client supports Stop, Mute, microphone cleanup and a 90-second session timer. Hindi, Marathi and English are configured. A short live English connection received agent audio and Stop released every microphone track; human microphone quality and all languages still need user testing.
 - **Cowork reading review:** send the page and only the reflection, short conversation turns and saved recall items you select. Actual recorded recall grades are used; older cards without a grade are marked unknown. A brief text review is the default; Word document creation requires a separate checkbox. Signed receipts let you check the existing result and its files without regenerating.
 
-Cowork was configured with **Private / Only you** access, memory off, no connectors, search or schedules. Its provider playground generated a Word review whose downloaded OOXML content was inspected. This does not establish a successful live website generation or independently verified document layout.
+Cowork was configured with **Private / Only you** access, memory off, no connectors, search or schedules. Its provider playground generated a Word review whose downloaded OOXML content was inspected. A separate live website brief review passed, including correction of the selected reflection, reload recovery without regeneration and an existing DOCX download. Document visual layout has not been independently rendered.
 
 Tools stay disabled unless server environment variables and a private owner code are configured. The default allowance is four combined starts per UTC day **per server process**, with a one-minute cooldown per kind. This is an in-memory guard, not a distributed quota or billing cap. No page-load generation or automatic retries are used. See [AGENT-TOOLS.md](AGENT-TOOLS.md) for setup, privacy and limitations and [AGENT-SETUP.md](AGENT-SETUP.md) for provider verification.
 
-**Current blocker:** the configured key works for the existing APIs/Cowork reads but the Voice Agents runtime returned HTTP 401, “Invalid API key format.” Confirm a valid Voice Agents workspace key and committed runtime access before enabling this feature in production. No additional live agent tests were run after that failure.
+**Authentication and runtime:** Voice Agents requires its own server-only `SARVAM_VOICE_API_KEY` from Indus workspace settings; the general key caused the earlier 401. The new workspace key returned HTTP 200 and a live browser audio check passed. Cowork uses its native conversation runtime: forcing `X-Panja-Origin: managed_agents` incorrectly returned `AGENT_NOT_DEPLOYED` for this Cowork-created agent. That header was removed; the existing private agent now works without creating a substitute Managed Agent or changing public sharing.
 
 ### Validation
 
@@ -325,16 +325,16 @@ npm run lint
 npm run build
 ```
 
-The test commands cover **123 checks/tests**: 4 model-output regressions, 20 reading-feature checks, 44 dubbing checks and 55 private-agent checks. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
+The test commands cover **127 checks/tests**: 4 model-output regressions, 20 reading-feature checks, 44 dubbing checks and 59 private-agent checks. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
 
-Mocked browser checks also passed for private unlock, no automatic generation/microphone access, voice audio scheduling and Stop cleanup, selected review inputs, reload recovery without regeneration, microphone denial before session creation, mobile overflow and absence of browser runtime errors. A short live website voice attempt failed during authentication before audio connected; the subsequent live Cowork website generation remains unverified. Provider playground checks are recorded separately and do not replace end-to-end tests.
+Mocked browser checks also passed for private unlock, no automatic generation/microphone access, voice audio scheduling and Stop cleanup, selected review inputs, reload recovery without regeneration, microphone denial before session creation, mobile overflow and absence of browser runtime errors. After separating the Voice Agents key and correcting Cowork runtime routing, a short live voice connection passed with audio received and microphone cleanup. One brief Cowork website generation passed; its actual response cited P1/P2, corrected the morning misconception, distinguished an observed count from a borrowing policy and separated questions from answers. Its history contained zero tool-call parts. Reload recovered the same review, and the live download handler retrieved an existing DOCX without generating another document. Provider playground checks are recorded separately and do not replace end-to-end tests.
 
 On the development machine, the production build passed with a temporary worker-thread runtime setting because local loopback restrictions prevented normal Turbopack child-process communication. That setting was restored afterward and is not included in the project configuration. Re-run the build in your own deployment environment.
 
 ### Deploy on Vercel
 
 1. Import **`jaggudada333/Manan`** on [vercel.com](https://vercel.com) with the **Next.js** preset.
-2. Add **`SARVAM_API_KEY`** under **Project Settings → Environment Variables**. Keep private agents disabled until their authentication and live tests pass; their additional server-only configuration is documented in [AGENT-TOOLS.md](AGENT-TOOLS.md).
+2. Add **`SARVAM_API_KEY`** under **Project Settings → Environment Variables**. Private agents require their additional server-only configuration, including a separate `SARVAM_VOICE_API_KEY`, documented in [AGENT-TOOLS.md](AGENT-TOOLS.md).
 3. Click **Deploy** — mobile browsers require HTTPS for microphone and camera access, which Vercel provides automatically.
 
 ---

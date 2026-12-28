@@ -1,10 +1,12 @@
 import "server-only";
 import { HttpError } from "./sarvam";
 
+// This is a Cowork-created agent. The managed_agents origin selects a different,
+// versioned runtime and incorrectly rejects this agent as not deployed.
 const BASE = "https://chat.sarvamclaw.sarvam.ai";
 export async function cowork(path: string, init: RequestInit = {}, signal?: AbortSignal) {
   const key = process.env.SARVAM_API_KEY; if (!key) throw new HttpError(503, "Reading reviews are not configured.");
-  const result = await fetch(`${BASE}${path}`, { ...init, headers: { Authorization: `Bearer ${key}`, "X-Panja-Origin": "managed_agents", "Content-Type": "application/json" }, signal: signal || AbortSignal.timeout(20000), cache: "no-store", redirect: "error" });
+  const result = await fetch(`${BASE}${path}`, { ...init, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, signal: signal || AbortSignal.timeout(20000), cache: "no-store", redirect: "error" });
   if (!result.ok) throw new HttpError(result.status === 429 ? 429 : 502, result.status === 429 ? "Sarvam is busy. Check your existing result shortly." : "Cowork could not complete this request. Check agent access and credits in Indus.");
   return result;
 }
