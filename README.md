@@ -98,7 +98,7 @@ Indian tradition frames deep learning in three stages. Manan maps each stage dir
 
 **Your understanding → the page's evidence → tomorrow's recall.** Record a thought in your own language, review the cleaned note, and generate an evidence map rather than an unsupported summary. Each idea and recall question must include a valid paragraph number and an exact quote from that paragraph. “Find paragraph” returns you to the source; “Keep this recall question” brings the idea into the existing spoken-recall loop.
 
-Quote matching verifies the cited text exists; it does **not** prove the AI's interpretation is correct. Manan exposes the source so readers can check it. See [the reflection and evidence-guide documentation](READING-FEATURES.md) for implementation details and limits.
+Quote matching verifies the cited text exists; it does **not** prove the AI's interpretation is correct. Manan exposes the source so readers can check it. See [the reflection and evidence-guide documentation](docs/READING-FEATURES.md) for implementation details and limits.
 
 ---
 
@@ -194,8 +194,8 @@ The language selector offers 10 Indic languages plus English and a direct route 
 9. **Evidence Maps & Personal Recall — Token Factory / Gemma 4:**
    Click **Connect ideas to evidence** to generate up to three ideas and one recall question in your thinking language, informed by your optional reflection. Each item must quote the numbered page exactly, allowing whitespace differences. Missing, invented or out-of-range citations and placeholder answers are rejected. Jump to the supporting paragraph, reveal the answer when ready, and keep the question for next-day recall. Editing the reflection clears the generated guide so it cannot silently retain stale context.
 
-10. **Translated reflection audio — Content Studio:** Explicitly create translated audio and SRT subtitles from a recorded reflection using a preset voice. Check an existing job without generating again. Written edits do not alter the original recording. [Details](DUBBING.md).
-11. **Private study tools — Voice Agents and Cowork:** Run a short page-based teach-back with a readable transcript, or request a source-linked review of material you select. Brief text is the default; save it locally without another generation. Word generation is optional. Both tools require owner access and provider configuration. [Details](AGENT-TOOLS.md).
+10. **Translated reflection audio — Content Studio:** Explicitly create translated audio and SRT subtitles from a recorded reflection using a preset voice. Check an existing job without generating again. Written edits do not alter the original recording. [Details](docs/DUBBING.md).
+11. **Private study tools — Voice Agents and Cowork:** Run a short page-based teach-back with a readable transcript, or request a source-linked review of material you select. Brief text is the default; save it locally without another generation. Word generation is optional. Both tools require owner access and provider configuration. [Details](docs/AGENT-TOOLS.md).
 
 </details>
 
@@ -203,7 +203,7 @@ The language selector offers 10 Indic languages plus English and a direct route 
 
 ## Try the Reading Loop
 
-**New: book continuity, Read → Explain → Review and OCR correction.** See [BOOK-CONTINUITY.md](BOOK-CONTINUITY.md) for storage, source invalidation, migration and offline regression checks. Gallery result screenshots show earlier verified UI states; the current flow adds the book library and mandatory text-check step.
+**Book continuity, Read → Explain → Review and OCR correction.** See [BOOK-CONTINUITY.md](docs/BOOK-CONTINUITY.md) for storage, source invalidation, migration and offline regression checks. Gallery result screenshots show earlier verified UI states; the current flow adds the book library and mandatory text-check step.
 
 1. Open `/read`, name a book and choose its book/thinking languages, then scan a page or try the local sample. **Check page text** lets you fix OCR locally before AI actions. Save the sample only if you want it in Your books. Your books shows a saved return card and searches page text, vocabulary and reflections locally; results open their saved page and mark historical notes separately.
 2. Adjust reading text size, line spacing and light/dark appearance from **Reading comfort**. These presentation preferences stay in the browser and do not enter backups.
@@ -233,11 +233,13 @@ After OCR correction, older reflection, recording, evidence and recall history r
 
 ### Operational and evaluation documents
 
-- [Reader usability study](READER-USABILITY-STUDY.md) — pending five-reader protocol and blank results template.
-- [Accuracy evaluation](ACCURACY-EVALUATION.md) — deterministic and explicitly authorized live-quality checks.
-- [Deployment checklist](DEPLOYMENT-CHECKLIST.md) — local, build, read-only live and live-provider status categories.
-- [Public usage and costs](PUBLIC-USAGE-COSTS.md) — existing limits and public provisioning requirements.
-- [Pitch and demo script](PITCH-DEMO.md) — evidence-led implementation walkthrough.
+[Browse all documentation](docs/README.md), including feature setup, private agent configuration and verification records.
+
+- [Reader usability study](docs/READER-USABILITY-STUDY.md) — pending five-reader protocol and blank results template.
+- [Accuracy evaluation](docs/ACCURACY-EVALUATION.md) — deterministic and explicitly authorized live-quality checks.
+- [Deployment checklist](docs/DEPLOYMENT-CHECKLIST.md) — local, build, read-only live and live-provider status categories.
+- [Public usage and costs](docs/PUBLIC-USAGE-COSTS.md) — existing limits and public provisioning requirements.
+- [Pitch and demo script](docs/PITCH-DEMO.md) — evidence-led implementation walkthrough.
 
 Provider receipts, owner codes, authentication cookies, signed URLs and API keys are never included in exports or accepted as supported backup keys. Restore has been tested with real disposable IndexedDB databases for malformed late items, merge conflicts and write failures after mutations begin. Browser storage quotas and failures outside the indexed transaction remain browser-dependent limitations.
 
@@ -324,27 +326,22 @@ architecture:
 ### Repository layout
 
 ```text
-app/
-  page.tsx            Editorial landing page with 3D open-book hero
-  read/page.tsx       Capture, listen, Bridge, Word Lens, Q&A, coaching, reflections, and evidence maps
-  recall/page.tsx     Spaced spoken recall graded by Sarvam Prism, streak, and WPM fluency chart
-  languages/page.tsx  Searchable language-pair selector
-  use-cases/page.tsx  Reader profiles and everyday scenarios
-  help/page.tsx       Frequently asked questions and privacy details
-  api/                Routes: page, speak, listen, translate, word, ask, cards, grade, guide, reflection
-components/           3D Hero, Nav, Footer, HoldToTalk, ReadingStats, and landing motion sections
-  ReadingReflection.tsx  Dictation, editable notes, evidence maps, citations, and recall saving
-  AgentStudyTools.tsx    Private teach-back, selected review inputs, recovery, and downloads
+README.md                 Product overview, screenshots, setup and verification
+REVIEWER-GUIDE.md          Short public walkthrough and evidence boundaries
+app/                      Next.js pages and server API routes
+  books/                  Browser-local library, search and backup controls
+  read/                   Capture, check text, listen and reflect
+  recall/                 Spoken or typed recall and spaced review
+components/               Shared reader controls and presentation components
 lib/
-  reading-guide.ts    Page-input and exact-quote/paragraph validation
-  languages.ts        Supported language definitions and validators
-  server/sarvam.ts    Server-only Sarvam client, rate limiter, and error handling
-  client/             Audio playback, voice recording, word alignment, IndexedDB store, and sample page
-scripts/
-  test-reading-features.mjs  Route and evidence-validation checks with mocked provider responses
-READING-FEATURES.md    Feature setup, privacy, limits, and verification steps
-AGENT-TOOLS.md         Private agent configuration, usage controls, and test status
-AGENT-SETUP.md         Provider setup and verification record
+  client/                 Local storage, atomic backups, audio and reading state
+  server/                 Provider integrations, authentication and input guards
+scripts/                  Offline and browser regression checks
+docs/                     Feature setup, verification and operational checklists
+  README.md               Documentation index
+  screenshots/            Actual application captures and provenance notes
+public/                   Browser audio worklet
+.env.example              Configuration template; keep actual keys private
 ```
 
 </details>
@@ -403,21 +400,23 @@ Empty or placeholder Q&A answers are rejected before speech playback. Invalid re
 
 ## Verified Results
 
-The 152 local regression checks were rerun for book continuity and source correction. The browser journey checks Read → Explain → Review, reload recovery, two-book isolation, recordings, downloads and storage-quota recovery with all provider routes mocked. A production-mode check also covers legacy reflection restoration, duplicate-scan prevention and microphone denial before a paid voice start. Earlier live provider checks are recorded separately; they were not repeated for this change. These checks do not establish learning gains or live model quality.
+Recorded verification covers book continuity and source correction. Test suites have expanded since the original verification; use their current output for check counts. The browser journey checks Read → Explain → Review, reload recovery, two-book isolation, recordings, downloads and storage-quota recovery with all provider routes mocked. A production-mode check also covers legacy reflection restoration, duplicate-scan prevention and microphone denial before a paid voice start. Earlier live provider checks are recorded separately; they were not repeated for this change. These checks do not establish learning gains or live model quality.
 
 | Area | Recorded evidence | Source |
 |---|---|---|
-| Book continuity and source revisions | 25 local checks | [Library checks](scripts/test-library.mjs) |
+| Book continuity and source revisions | Local library, search, resume and backup regressions | [Library checks](scripts/test-library.mjs) |
 | Model-output validation | 4 regression tests | [Model tests](lib/server/model-output.test.mjs) |
 | Reading and evidence features | 20 checks | [Reading checks](scripts/test-reading-features.mjs) |
 | Reflection dubbing | 44 checks | [Dubbing checks](scripts/test-dubbing.mjs) |
 | Private agent controls | 59 checks | [Agent checks](scripts/test-agent-tools.mjs) |
-| Browser and provider checks | Reading/reflection/recall flow, short voice audio connection and Stop cleanup, Cowork brief review and recovery | [Reviewer guide](REVIEWER-GUIDE.md), [agent verification](AGENT-SETUP.md) |
+| Browser and provider checks | Reading/reflection/recall flow, short voice audio connection and Stop cleanup, Cowork brief review and recovery | [Reviewer guide](REVIEWER-GUIDE.md), [agent verification](docs/AGENT-SETUP.md) |
 
 <details>
 <summary><b>Reproduce checks and read the verification limits</b></summary>
 
 ### Verification commands
+
+Run from the repository root. Browser suites require a running local app, Playwright and its Chromium browser (or the existing installation selected with `MANAN_PLAYWRIGHT` / `MANAN_CHROMIUM` where supported); they use disposable test data. Do not run restore tests against your personal reading library.
 
 ```bash
 node --experimental-strip-types --test lib/server/model-output.test.mjs
@@ -425,16 +424,23 @@ node scripts/test-library.mjs
 node scripts/test-reading-features.mjs
 node scripts/test-dubbing.mjs
 node scripts/test-agent-tools.mjs
+
+# Browser regressions: start npm run dev in another terminal first
+npm run test:backup-browser
+npm run test:microphone
+npm run test:journey
+npm run test:compatibility
+
 npx tsc --noEmit --incremental false
 npm run lint
 npm run build
 ```
 
-The test commands cover **152 checks/tests**: 25 library/source-revision checks, 4 model-output regressions, 20 reading-feature checks, 44 dubbing checks and 59 private-agent checks. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
+The commands run deterministic regressions for the library, source revisions, model output, reading features, dubbing and private-agent controls. Counts reported in older feature documents describe those historical runs, not a fresh verification of the current checkout. Agent checks cover owner access, origins, signed receipt expiry/isolation, fixed voice-agent scope, duplicate starts, input limits, usage counters, Unicode streaming, artifact ownership and actual recall-grade storage. Feature tests mock provider responses and exercise the real handlers; they do not establish live model quality. Separate live checks verified Dictate, Gemma and Content Studio. Browser tests used fixed OCR text with real providers to check dictation, note persistence, guide generation, citation navigation, recall saving, translated WAV/SRT downloads, dubbing-job restoration after reload, and mobile overflow.
 
 Mocked browser checks also passed for private unlock, no automatic generation/microphone access, voice audio scheduling and Stop cleanup, selected review inputs, reload recovery without regeneration, microphone denial before session creation, mobile overflow and absence of browser runtime errors. After separating the Voice Agents key and correcting Cowork runtime routing, a short live voice connection passed with audio received and microphone cleanup. One brief Cowork website generation passed; its actual response cited P1/P2, corrected the morning misconception, distinguished an observed count from a borrowing policy and separated questions from answers. Its history contained zero tool-call parts. Reload recovered the same review, and the live download handler retrieved an existing DOCX without generating another document. Provider playground checks are recorded separately and do not replace end-to-end tests.
 
-The current book-continuity implementation passes TypeScript, ESLint and the normal `npm run build` production build without a temporary configuration override. Earlier builds needed a local worker-thread workaround; it is not part of the current verification run or project configuration.
+The recorded book-continuity verification passed TypeScript, ESLint and the normal `npm run build` production build without a temporary configuration override. Rerun these checks after implementation changes. Earlier builds needed a local worker-thread workaround; it is not part of the current verification run or project configuration.
 
 </details>
 
@@ -501,7 +507,7 @@ Requires **Node.js 20+** and a Sarvam API key. The SDK's Dictate API and Token F
 ```powershell
 git clone https://github.com/jaggudada333/Manan.git
 cd Manan
-npm install
+npm ci
 Copy-Item .env.example .env.local
 # Add your key to .env.local: SARVAM_API_KEY=your_key_here
 npm run dev
@@ -515,7 +521,7 @@ Scroll to **What did this page mean to you?** Record or type a reflection, save 
 
 ### Share a reflection with family
 
-Record a reflection, review the original audio, choose a different language, and select **Create translated audio + subtitles**. Content Studio dubs your spoken explanation using a preset voice; written edits do not change the recording. Download links appear only when their exports finish. Processing may take longer than a minute; use **Check status / refresh links** to continue without generating another paid job. Review the translation before sharing. [Setup, privacy and limits](DUBBING.md).
+Record a reflection, review the original audio, choose a different language, and select **Create translated audio + subtitles**. Content Studio dubs your spoken explanation using a preset voice; written edits do not change the recording. Download links appear only when their exports finish. Processing may take longer than a minute; use **Check status / refresh links** to continue without generating another paid job. Review the translation before sharing. [Setup, privacy and limits](docs/DUBBING.md).
 
 <details>
 <summary><b>Optional: private Voice Agents and Cowork setup</b></summary>
@@ -529,7 +535,7 @@ After loading a page, **A conversation, then a plan** offers two owner-only work
 
 Cowork was configured with **Private / Only you** access, memory off, no connectors, search or schedules. Its provider playground generated a Word review whose downloaded OOXML content was inspected. A separate live website brief review passed, including correction of the selected reflection, reload recovery without regeneration and an existing DOCX download. Document visual layout has not been independently rendered.
 
-Tools stay disabled unless server environment variables and a private owner code are configured. The default allowance is four combined starts per UTC day **per server process**, with a one-minute cooldown per kind. This is an in-memory guard, not a distributed quota or billing cap. No page-load generation or automatic paid retries are used. See [AGENT-TOOLS.md](AGENT-TOOLS.md) for setup, privacy and limitations and [AGENT-SETUP.md](AGENT-SETUP.md) for provider verification.
+Tools stay disabled unless server environment variables and a private owner code are configured. The default allowance is four combined starts per UTC day **per server process**, with a one-minute cooldown per kind. This is an in-memory guard, not a distributed quota or billing cap. No page-load generation or automatic paid retries are used. See [AGENT-TOOLS.md](docs/AGENT-TOOLS.md) for setup, privacy and limitations and [AGENT-SETUP.md](docs/AGENT-SETUP.md) for provider verification.
 
 **Authentication and runtime:** Voice Agents requires its own server-only `SARVAM_VOICE_API_KEY` from Indus workspace settings; the general key caused the earlier 401. The new workspace key returned HTTP 200 and a live browser audio check passed. Cowork uses its native conversation runtime: forcing `X-Panja-Origin: managed_agents` incorrectly returned `AGENT_NOT_DEPLOYED` for this Cowork-created agent. That header was removed; the existing private agent now works without creating a substitute Managed Agent or changing public sharing.
 
@@ -539,7 +545,7 @@ Tools stay disabled unless server environment variables and a private owner code
 ### Deploy on Vercel
 
 1. Import **`jaggudada333/Manan`** on [vercel.com](https://vercel.com) with the **Next.js** preset.
-2. Add **`SARVAM_API_KEY`** under **Project Settings → Environment Variables**. Private agents require their additional server-only configuration, including a separate `SARVAM_VOICE_API_KEY`, documented in [AGENT-TOOLS.md](AGENT-TOOLS.md).
+2. Add **`SARVAM_API_KEY`** under **Project Settings → Environment Variables**. Private agents require their additional server-only configuration, including a separate `SARVAM_VOICE_API_KEY`, documented in [AGENT-TOOLS.md](docs/AGENT-TOOLS.md).
 3. Click **Deploy** — mobile browsers require HTTPS for microphone and camera access, which Vercel provides automatically.
 
 ---

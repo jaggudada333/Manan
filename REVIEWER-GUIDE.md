@@ -28,15 +28,15 @@ Voice Agents and Cowork are owner-only because they consume the owner's credits.
 - Local cards, saved reflections and streaks remain in the browser. Explicit provider actions send selected material to Sarvam. Cowork retains private conversations and artifacts. Clearing browser storage removes local data.
 - Owner access, cooldowns and per-process start allowances limit accidental use. The in-memory allowance is not a distributed Vercel quota or billing cap.
 
-For setup and detailed verification, see `READING-FEATURES.md`, `DUBBING.md`, `AGENT-TOOLS.md` and `AGENT-SETUP.md`.
+For setup and detailed verification, see `docs/READING-FEATURES.md`, `docs/DUBBING.md`, `docs/AGENT-TOOLS.md` and `docs/AGENT-SETUP.md`.
 
 Operational review materials:
 
-- `READER-USABILITY-STUDY.md` pending real participants.
-- `ACCURACY-EVALUATION.md` separates deterministic checks from authorized live-quality evaluation.
-- `DEPLOYMENT-CHECKLIST.md` distinguishes local, build, read-only live and live-provider checks.
-- `PUBLIC-USAGE-COSTS.md` documents in-memory limits and public quota requirements.
-- `PITCH-DEMO.md` provides an evidence-led demo script without learning or score claims.
+- `docs/READER-USABILITY-STUDY.md` pending real participants.
+- `docs/ACCURACY-EVALUATION.md` separates deterministic checks from authorized live-quality evaluation.
+- `docs/DEPLOYMENT-CHECKLIST.md` distinguishes local, build, read-only live and live-provider checks.
+- `docs/PUBLIC-USAGE-COSTS.md` documents in-memory limits and public quota requirements.
+- `docs/PITCH-DEMO.md` provides an evidence-led demo script without learning or score claims.
 
 ## Official project-score criteria
 

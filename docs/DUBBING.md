@@ -27,8 +27,6 @@ npm run build
 
 The 44 dubbing checks exercise actual handlers with mocked provider/upload responses: WAV validation, language mapping, limits on duration, signed receipts, upload restrictions, no key on storage requests, no start after failed upload, export readiness, stale/wrong-language results, and safe errors. A separate live five-second Hindi-to-Marathi test verified create, upload, start, progress and both completed exports with the configured key. A production-browser test used fixed OCR text, real microphone capture from a speech fixture, real Dictate and Content Studio calls, downloaded and checked the WAV/SRT exports, restored the job after reload without a second generation, and checked mobile overflow and browser errors. This checks integration behavior, not comprehensive translation quality across languages. Managed Agents returned HTTP 200 for a read-only agent listing; this alone does not establish a Cowork integration or hackathon eligibility.
 
-## Remaining products
+## Private agent workflows
 
-Voice Agents requires an actual agent plus organisation/workspace identifiers and an embed/deployment configuration from **Indus → Voice Agents → Deploy with code**. The model API key alone does not identify which agent to launch. Do not put a production key in the browser or substitute an STT→chat→TTS chain and call it this product.
-
-Cowork is a separate workspace experience. Its relationship to Managed Agents and the hackathon's product category needs confirmation from the organizer before claiming points. No Cowork or Voice Agents integration is claimed in this repository.
+Voice Agents and Cowork are implemented separately from Content Studio dubbing. They remain optional, owner-only workflows with their own configuration and verification limits. See [private agent setup and controls](AGENT-TOOLS.md) and [provider verification](AGENT-SETUP.md). A general model API key alone is not sufficient to launch a configured Voice Agent.
