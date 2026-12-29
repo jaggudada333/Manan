@@ -1,7 +1,7 @@
 import { entries, get } from "idb-keyval";
 import { readingGuide } from "@/lib/reading-guide";
 import { isLang } from "@/lib/languages";
-import { reflectionKey, type SavedBook, type SavedPage } from "./library";
+import { loadLibrary, reflectionKey, type SavedBook, type SavedPage } from "./library";
 import { loadCards, type Card } from "./store";
 
 export type ResumeOverview = {
@@ -23,6 +23,19 @@ export type LocalSearchResult = {
   href: string;
 };
 
+export type HistoricalReflection = {
+  bookId: string;
+  pageId: string;
+  bookTitle: string;
+  pageNumber: number;
+  from: string;
+  to: string;
+  kind: "reflection" | "revised explanation";
+  text: string;
+  sourceRevision: number | null;
+  currentRevision: number;
+};
+
 const REFLECTION_PREFIX = "manan:page-reflection:v1:";
 const LEGACY_PREFIX = "manan:reflection:v1:";
 
@@ -41,6 +54,36 @@ function matches(text: string, query: string): boolean {
 function pageHref(bookId: string | null, pageId: string | null): string {
   if (!bookId || !pageId) return bookId ? `/recall?book=${encodeURIComponent(bookId)}` : "/recall";
   return `/read?book=${encodeURIComponent(bookId)}&page=${encodeURIComponent(pageId)}`;
+}
+
+function historicalHref(bookId: string, pageId: string, key: string): string {
+  return `/history?book=${encodeURIComponent(bookId)}&page=${encodeURIComponent(pageId)}&key=${encodeURIComponent(key)}`;
+}
+
+export async function loadHistoricalReflection(bookId: string, pageId: string, key: string): Promise<HistoricalReflection | null> {
+  const [books, value] = await Promise.all([loadLibrary(), get(key)]);
+  const book = books.find((item) => item.id === bookId);
+  const page = book?.pages.find((item) => item.id === pageId);
+  if (!book || !page || typeof value !== "string") return null;
+
+  const parsed = parsePageReflectionKey(key);
+  if (parsed) {
+    if (parsed.bookId !== bookId || parsed.pageId !== pageId || parsed.to !== book.to || parsed.revision >= page.revision) return null;
+    return {
+      bookId, pageId, bookTitle: book.title, pageNumber: page.number, from: book.from, to: book.to,
+      kind: parsed.kind, text: value, sourceRevision: parsed.revision, currentRevision: page.revision,
+    };
+  }
+
+  const legacy = parseLegacyReflectionKey(key);
+  if (!legacy || legacy.from !== book.from || legacy.to !== book.to) return null;
+  const current = JSON.stringify(page.blocks.map((block) => block.text)) === JSON.stringify(legacy.lines);
+  const original = JSON.stringify(page.original.map((block) => block.text)) === JSON.stringify(legacy.lines);
+  if (!original || current) return null;
+  return {
+    bookId, pageId, bookTitle: book.title, pageNumber: page.number, from: book.from, to: book.to,
+    kind: "reflection", text: value, sourceRevision: null, currentRevision: page.revision,
+  };
 }
 
 export async function loadResumeOverview(book: SavedBook, page: SavedPage): Promise<ResumeOverview> {
@@ -164,7 +207,9 @@ export async function searchLocalLibrary(books: SavedBook[], rawQuery: string): 
         kind: parsed.kind,
         excerpt: excerpt(value, query),
         historical: parsed.revision !== owner.page.revision,
-        href: pageHref(owner.book.id, owner.page.id),
+        href: parsed.revision !== owner.page.revision
+          ? historicalHref(owner.book.id, owner.page.id, rawKey)
+          : pageHref(owner.book.id, owner.page.id),
       });
       continue;
     }
@@ -188,7 +233,7 @@ export async function searchLocalLibrary(books: SavedBook[], rawQuery: string): 
       kind: "reflection",
       excerpt: excerpt(value, query),
       historical,
-      href: pageHref(book.id, page.id),
+      href: historical ? historicalHref(book.id, page.id, rawKey) : pageHref(book.id, page.id),
     });
   }
   return results;

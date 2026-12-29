@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Block } from "@/app/api/page/route";
 import { HoldToTalk } from "@/components/HoldToTalk";
 import { ReadingReflection } from "@/components/ReadingReflection";
+import ParagraphHelp from "@/components/ParagraphHelp";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { LANGUAGES, isLang, langName, type LangCode } from "@/lib/languages";
@@ -804,6 +805,16 @@ export default function ReadPage() {
                   );
                 })}
               </article>
+              <ParagraphHelp
+                key={`${bookId}:${savedPage?.id}:${savedPage?.revision}:${demoMode ? "example" : "saved"}`}
+                bookId={bookId}
+                pageId={savedPage?.id ?? null}
+                revision={savedPage?.revision ?? null}
+                blocks={blocks}
+                initialParagraph={active}
+                from={from}
+                to={to}
+              />
               {coach && (
                 <div className="rounded-2xl border border-maroon/30 bg-maroon/5 p-5">
                   {coach.ok ? (

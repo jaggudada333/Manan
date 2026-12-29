@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HoldToTalk } from "@/components/HoldToTalk";
 import { Nav } from "@/components/Nav";
 import { ReadingStats } from "@/components/ReadingStats";
@@ -10,7 +10,7 @@ import { post } from "@/lib/client/api";
 import { DAY, dueCards, loadCards, review, type Card } from "@/lib/client/store";
 import { say, stopVoice, transcribe, unlockAudio } from "@/lib/client/voice";
 
-type Result = { said: string; level: number; days: number };
+type Result = { recognised: string | null; answer: string; level: number; days: number };
 
 const VERDICT = ["Not this time", "A little", "Mostly there", "Got it"];
 
@@ -21,8 +21,11 @@ export default function RecallPage() {
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [recognised, setRecognised] = useState<string | null>(null);
+  const [answerText, setAnswerText] = useState("");
   const [practice, setPractice] = useState(false);
   const [nextIn, setNextIn] = useState<{ days: number; book: string } | null>(null);
+  const grading = useRef(false);
 
   useEffect(() => {
     Promise.all([loadCards(), dueCards()]).then(([cards, due]) => {
@@ -41,19 +44,40 @@ export default function RecallPage() {
   const card = queue[0];
 
   async function answer(clip: Blob) {
-    if (!card) return;
+    if (!card || busy) return;
     setBusy(true);
     setError(null);
     try {
       const said = await transcribe(clip, card.to);
+      setRecognised(said);
+      setAnswerText(said);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function checkAnswer() {
+    if (!card || grading.current) return;
+    const submitted = answerText.trim();
+    if (!submitted) {
+      setError("Write an answer or record one before checking it.");
+      return;
+    }
+    grading.current = true;
+    setBusy(true);
+    setError(null);
+    try {
       const question = card.kind === "word" ? `What does the word "${card.q}" mean?` : card.q;
-      const { level } = await post<{ level: number }>("/api/grade", { question, model: card.a, answer: said });
+      const { level } = await post<{ level: number }>("/api/grade", { question, model: card.a, answer: submitted });
       const days = practice ? 0 : await review(card.id, level);
-      setResult({ said, level, days });
+      setResult({ recognised, answer: submitted, level, days });
       if (level < 3) say(card.a, card.to).catch(() => {});
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      grading.current = false;
       setBusy(false);
     }
   }
@@ -62,11 +86,17 @@ export default function RecallPage() {
     stopVoice();
     setResult(null);
     setError(null);
+    setRecognised(null);
+    setAnswerText("");
     setQueue((q) => q.slice(1));
   }
 
   function practiseAll() {
     setPractice(true);
+    setResult(null);
+    setError(null);
+    setRecognised(null);
+    setAnswerText("");
     setQueue([...(all ?? [])].sort(() => Math.random() - 0.5).slice(0, 5));
   }
 
@@ -138,8 +168,14 @@ export default function RecallPage() {
 
               {result ? (
                 <div className="flex flex-col gap-3 rounded-2xl border border-ink/15 p-5">
-                  <p className="text-sm text-muted">You said</p>
-                  <p>{result.said || "…"}</p>
+                  {result.recognised !== null && (
+                    <>
+                      <p className="text-sm text-muted">Recognised transcript</p>
+                      <p>{result.recognised || "No words were recognised."}</p>
+                    </>
+                  )}
+                  <p className="text-sm text-muted">Answer checked</p>
+                  <p>{result.answer}</p>
                   <div className="flex items-center gap-2">
                     {[0, 1, 2, 3].map((i) => (
                       <span key={i} className={`h-2 flex-1 rounded-full ${i <= result.level ? "bg-maroon" : "bg-ink/10"}`} />
@@ -157,9 +193,38 @@ export default function RecallPage() {
                   </button>
                 </div>
               ) : (
-                <HoldToTalk label="Hold and answer out loud" busy={busy} onClip={answer} onError={setError} className="self-center" />
+                <>
+                  <HoldToTalk label="Hold and answer out loud" busy={busy} onClip={answer} onError={setError} className="self-center" />
+                  {recognised !== null && (
+                    <div className="rounded-2xl border border-ink/15 p-5">
+                      <p className="text-sm font-medium">Recognised transcript</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{recognised || "No words were recognised. Type an answer or record again."}</p>
+                    </div>
+                  )}
+                  <label className="text-sm font-medium">
+                    Your answer
+                    <textarea
+                      aria-label="Your answer"
+                      value={answerText}
+                      disabled={busy}
+                      onChange={(event) => setAnswerText(event.target.value)}
+                      maxLength={800}
+                      rows={4}
+                      placeholder="Type an answer, or record one above."
+                      className="mt-2 w-full rounded-xl border border-ink/20 bg-paper p-3"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void checkAnswer()}
+                    className="self-start rounded-full bg-maroon px-5 py-3 font-medium text-paper disabled:opacity-50"
+                  >
+                    {busy ? "Checking…" : "Check my answer"}
+                  </button>
+                </>
               )}
-              {error && <p className="rounded-xl bg-maroon/10 px-4 py-3 text-maroon">{error}</p>}
+              {error && <p role="alert" className="rounded-xl bg-maroon/10 px-4 py-3 text-maroon">{error}</p>}
             </motion.div>
           </AnimatePresence>
         )}

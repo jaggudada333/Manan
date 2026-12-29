@@ -140,7 +140,9 @@ export default function BooksPage() {
                     {result.historical && <span className="rounded-full bg-saffron/20 px-2 py-1 text-ink">Historical source — not current text</span>}
                   </div>
                   <p className="mt-2 break-words text-sm">{result.excerpt}</p>
-                  <Link href={result.href} className="mt-3 inline-block text-sm font-medium text-maroon underline underline-offset-4">Open result</Link>
+                  <Link href={result.href} className="mt-3 inline-block text-sm font-medium text-maroon underline underline-offset-4">
+                    {result.historical ? "View historical reflection" : "Open result"}
+                  </Link>
                 </article>
               ))}
             </div>
