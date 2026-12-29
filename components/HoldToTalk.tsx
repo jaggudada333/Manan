@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Recorder, stopVoice, unlockAudio } from "@/lib/client/voice";
 
 type Props = {
@@ -12,90 +12,155 @@ type Props = {
   className?: string;
 };
 
-// Hold to speak, let go to send. Easier than tap-to-start for shaky hands and noisy rooms.
 export function HoldToTalk({ label, busy, onClip, onError, onRecordingChange, className = "" }: Props) {
   const rec = useRef<Recorder | null>(null);
+  const ready = useRef<Promise<void> | null>(null);
   const started = useRef(0);
+  const sequence = useRef(0);
+  const mode = useRef<"pointer" | "keyboard" | null>(null);
+  const submitted = useRef(false);
   const [live, setLive] = useState(false);
 
-  const sequence = useRef(0);
-  const ready = useRef<Promise<void> | null>(null);
-  useEffect(() => () => { sequence.current++; const recording = rec.current; rec.current = null; void recording?.stop(); onRecordingChange?.(false); }, [onRecordingChange]);
+  const cancelRecording = useCallback(() => {
+    sequence.current++;
+    const recording = rec.current;
+    rec.current = null;
+    ready.current = null;
+    mode.current = null;
+    submitted.current = false;
+    recording?.cancel();
+    setLive(false);
+    onRecordingChange?.(false);
+  }, [onRecordingChange]);
 
-  async function down(e: React.PointerEvent) {
-    if (busy || rec.current) return;
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    unlockAudio(); stopVoice();
-    const recording = new Recorder(), token = ++sequence.current;
-    rec.current = recording; started.current = Date.now();
-    setLive(true); onRecordingChange?.(true);
+  useEffect(() => {
+    const visibility = () => { if (document.hidden) cancelRecording(); };
+    const windowBlur = () => cancelRecording();
+    const pageHide = () => cancelRecording();
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("blur", windowBlur);
+    window.addEventListener("pagehide", pageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("blur", windowBlur);
+      window.removeEventListener("pagehide", pageHide);
+      cancelRecording();
+    };
+  }, [cancelRecording]);
+
+  async function startRecording(nextMode: "pointer" | "keyboard") {
+    if (busy || rec.current || mode.current) return;
+    unlockAudio();
+    stopVoice();
+    const recording = new Recorder();
+    const token = ++sequence.current;
+    rec.current = recording;
+    ready.current = recording.start();
+    started.current = Date.now();
+    mode.current = nextMode;
+    submitted.current = false;
+    setLive(true);
+    onRecordingChange?.(true);
     try {
-      ready.current = recording.start();
       await ready.current;
-      if (sequence.current !== token) await recording.stop();
-    } catch {
+      if (sequence.current !== token) await recording.cancel();
+    } catch (error) {
       if (sequence.current !== token) return;
-      rec.current = null; setLive(false); onRecordingChange?.(false);
-      onError("Allow the microphone to ask out loud.");
+      rec.current = null;
+      ready.current = null;
+      mode.current = null;
+      setLive(false);
+      onRecordingChange?.(false);
+      onError(error instanceof DOMException && error.name === "AbortError"
+        ? "Recording cancelled."
+        : "Allow the microphone to ask out loud.");
     }
-
   }
 
-  async function keyboardDown(e: React.KeyboardEvent) {
-    if (e.key !== " " && e.key !== "Enter") return;
-    e.preventDefault();
-    if (e.repeat || busy || rec.current) return;
-    unlockAudio(); stopVoice();
-    const recording = new Recorder(), token = ++sequence.current;
-    rec.current = recording; started.current = Date.now();
-    setLive(true); onRecordingChange?.(true);
-    try {
-      ready.current = recording.start();
-      await ready.current;
-      if (sequence.current !== token) await recording.stop();
-    } catch {
-      if (sequence.current !== token) return;
-      rec.current = null; setLive(false); onRecordingChange?.(false);
-      onError("Allow the microphone to ask out loud.");
-    }
-  }
-
-  async function up() {
+  async function finishRecording(expectedMode: "pointer" | "keyboard") {
+    if (mode.current !== expectedMode) return;
     const recording = rec.current;
     if (!recording) return;
-    // Keep source navigation locked until pending permission and microphone cleanup finish.
+    const startup = ready.current;
+    if (!startup) return;
+    const token = sequence.current;
     try {
-      await ready.current;
-      if (rec.current !== recording) return;
-      rec.current = null; sequence.current++;
-      const clip = await recording.stop(), ms = Date.now() - started.current;
-      setLive(false); onRecordingChange?.(false);
-      if (ms < 500) return onError("Hold the button while you speak.");
-      onClip(clip, ms);
-    } catch { rec.current = null; setLive(false); onRecordingChange?.(false); }
+      await startup;
+      if (sequence.current !== token || rec.current !== recording || submitted.current) return;
+      rec.current = null;
+      ready.current = null;
+      mode.current = null;
+      submitted.current = true;
+      const clip = await recording.stop();
+      const duration = Date.now() - started.current;
+      setLive(false);
+      onRecordingChange?.(false);
+      if (duration < 500) {
+        submitted.current = false;
+        onError("Hold the button while you speak.");
+        return;
+      }
+      onClip(clip, duration);
+    } catch {
+      rec.current = null;
+      ready.current = null;
+      mode.current = null;
+      setLive(false);
+      onRecordingChange?.(false);
+    }
+  }
+
+  async function pointerDown(e: React.PointerEvent<HTMLButtonElement>) {
+    try { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); } catch {}
+    await startRecording("pointer");
+  }
+
+  async function keyboardDown(e: React.KeyboardEvent<HTMLButtonElement>) {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    if (e.repeat) return;
+    await startRecording("keyboard");
+  }
+
+  function blur() {
+    cancelRecording();
   }
 
   return (
-    <button
-      type="button"
-      onPointerDown={down}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onKeyDown={keyboardDown}
-      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") void up(); }}
-      onContextMenu={(e) => e.preventDefault()}
-      disabled={busy}
-      aria-live="polite"
-      aria-pressed={live}
-      className={`relative flex touch-none select-none items-center gap-2 rounded-full px-5 py-3 font-medium transition ${
-        live ? "scale-105 bg-maroon text-paper" : "bg-ink text-paper hover:bg-maroon"
-      } disabled:opacity-50 ${className}`}
-    >
-      <span className={`relative flex h-3 w-3 items-center justify-center`}>
-        {live && <span className="absolute h-6 w-6 animate-ping rounded-full bg-saffron/60" />}
-        <span className={`h-3 w-3 rounded-full ${live ? "bg-saffron" : "bg-paper/80"}`} />
-      </span>
-      {busy ? "Thinking…" : live ? "Listening… let go to send" : label}
-    </button>
+    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+      <button
+        type="button"
+        onPointerDown={pointerDown}
+        onPointerUp={() => void finishRecording("pointer")}
+        onPointerCancel={cancelRecording}
+        onKeyDown={keyboardDown}
+        onKeyUp={(e) => {
+          if (e.key === " " || e.key === "Enter") void finishRecording("keyboard");
+        }}
+        onBlur={blur}
+        onContextMenu={(e) => e.preventDefault()}
+        disabled={busy}
+        aria-live="polite"
+        aria-pressed={live}
+        className={`relative flex touch-none select-none items-center gap-2 rounded-full px-5 py-3 font-medium transition ${
+          live ? "scale-105 bg-maroon text-paper" : "bg-ink text-paper hover:bg-maroon"
+        } disabled:opacity-50`}
+      >
+        <span className="relative flex h-3 w-3 items-center justify-center">
+          {live && <span className="absolute h-6 w-6 animate-ping rounded-full bg-saffron/60" />}
+          <span className={`h-3 w-3 rounded-full ${live ? "bg-saffron" : "bg-paper/80"}`} />
+        </span>
+        {busy ? "Thinking…" : live ? "Listening…" : label}
+      </button>
+      {live && (
+        <button
+          type="button"
+          onClick={cancelRecording}
+          className="rounded-full border border-maroon px-4 py-2 text-sm font-medium text-maroon"
+        >
+          Stop recording
+        </button>
+      )}
+    </div>
   );
 }

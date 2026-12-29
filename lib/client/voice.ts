@@ -79,9 +79,16 @@ export class Recorder {
   private rec: MediaRecorder | null = null;
   private chunks: Blob[] = [];
   private stream: MediaStream | null = null;
+  private canceled = false;
+  private stopped = false;
 
   async start() {
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (this.canceled) {
+      this.stream.getTracks().forEach((track) => track.stop());
+      this.stream = null;
+      throw new DOMException("Recording cancelled.", "AbortError");
+    }
     const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
     try {
       this.rec = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
@@ -94,7 +101,24 @@ export class Recorder {
     }
   }
 
+  cancel() {
+    this.canceled = true;
+    if (this.stopped) return;
+    this.stopped = true;
+    const rec = this.rec;
+    if (rec && rec.state !== "inactive") {
+      rec.ondataavailable = null;
+      rec.onstop = null;
+      rec.stop();
+    }
+    this.stream?.getTracks().forEach((track) => track.stop());
+    this.stream = null;
+  }
+
   stop(): Promise<Blob> {
+    if (this.canceled) return Promise.resolve(new Blob());
+    if (this.stopped) return Promise.resolve(new Blob());
+    this.stopped = true;
     return new Promise((resolve) => {
       const rec = this.rec;
       if (!rec || rec.state === "inactive") {
