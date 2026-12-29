@@ -16,6 +16,9 @@
 <a href="https://manan-seven.vercel.app/read">
   <img src="https://img.shields.io/badge/TRY_NOW-Sample_Marathi_Page-7a1f2b?style=for-the-badge&labelColor=23170f&logo=bookstack&logoColor=f4ecdd" alt="Try Sample Page" />
 </a>
+<a href="https://youtu.be/5Q0b71B2yac">
+  <img src="https://img.shields.io/badge/WATCH_DEMO-Product_Walkthrough-7a1f2b?style=for-the-badge&labelColor=23170f&logo=youtube&logoColor=f4ecdd" alt="Watch the Manan demo video" />
+</a>
 <a href="https://github.com/jaggudada333/Manan">
   <img src="https://img.shields.io/badge/HACKATHON-Sarvam_Resolution_01-7a1f2b?style=for-the-badge&labelColor=23170f" alt="Sarvam Resolution 01" />
 </a>
@@ -31,7 +34,8 @@
 
 
 <p>
-<a href="#start-with-a-real-page">Live walkthrough</a> ·
+<a href="#watch-the-demo">Demo video</a> ·
+<a href="#start-with-a-real-page">Overview</a> ·
 <a href="#three-reading-situations-one-learning-loop">3 reading examples</a> ·
 <a href="#inside-manan">Inside Manan</a> ·
 <a href="#try-the-reading-loop">Try it</a> ·
@@ -45,13 +49,27 @@
 
 ---
 
+## Watch the Demo
+
+[**Watch Manan’s product walkthrough on YouTube**](https://youtu.be/5Q0b71B2yac)
+
+[![Watch the Manan demo: the printed-page reader](docs/screenshots/reading.webp)](https://youtu.be/5Q0b71B2yac)
+
+**From reading a page to explaining and revisiting its ideas.** The film introduces the language barrier, shows the real Word Lens response and source-linked evidence, and explains reflections, recall, book continuity and optional private study tools.
+
+[Try the live app](https://manan-seven.vercel.app) · [Open the sample](https://manan-seven.vercel.app/read?sample=1) · [Follow the reviewer walkthrough](REVIEWER-GUIDE.md)
+
+The film combines recorded interactions, saved application results and explanatory animations. Voice Agents and Cowork are optional owner-only workflows; the core reading experience needs no login.
+
+---
+
 ## Start with a real page
 
 **The book is in Marathi. The reader thinks in Hindi.**
 
 Manan helps a reader move from hearing a printed page to explaining it in their own words, checking that explanation against the source, and remembering it later. It is built for **Resolution 01: Read More Books** in the Sarvam Year-End Hackathon.
 
-[Open Manan](https://manan-seven.vercel.app) · [Try the local sample](https://manan-seven.vercel.app/read?sample=1) · [Reviewer walkthrough](REVIEWER-GUIDE.md)
+[Open Manan](https://manan-seven.vercel.app) · [Watch the demo](https://youtu.be/5Q0b71B2yac) · [Try the local sample](https://manan-seven.vercel.app/read?sample=1) · [Reviewer walkthrough](REVIEWER-GUIDE.md)
 
 <a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="100%" alt="Manan landing page with its floating open book and Read any page, Remember it introduction" /></a>
 
@@ -205,10 +223,10 @@ The language selector offers 10 Indic languages plus English and a direct route 
 
 **Book continuity, Read → Explain → Review and OCR correction.** See [BOOK-CONTINUITY.md](docs/BOOK-CONTINUITY.md) for storage, source invalidation, migration and offline regression checks. Gallery result screenshots show earlier verified UI states; the current flow adds the book library and mandatory text-check step.
 
-1. Open `/read`, name a book and choose its book/thinking languages, then scan a page or try the local sample. **Check page text** lets you fix OCR locally before AI actions. Save the sample only if you want it in Your books. Your books shows a saved return card and searches page text, vocabulary and reflections locally; results open their saved page and mark historical notes separately.
+1. Open `/read`, name a book and choose its book/thinking languages, then scan a page or try the local sample. **Check page text** lets you fix OCR locally before AI actions. Save the sample only if you want it in Your books. Your books shows a saved return card and searches page text, vocabulary and reflections locally; historical reflection results open the exact earlier note in a read-only view, clearly separated from the current source.
 2. Adjust reading text size, line spacing and light/dark appearance from **Reading comfort**. These presentation preferences stay in the browser and do not enter backups.
-3. Listen in Both mode or tap a word. Type or record a reflection, then choose **Connect ideas to evidence**. Inspect the exact quotation and use **Find paragraph** before accepting an interpretation.
-4. Keep the generated recall question, open `/recall`, and use **Practise anyway** to try it immediately. The page → personal explanation → cited evidence → later retrieval loop is Manan’s core contribution.
+3. Listen in Both mode, tap a word, or choose a paragraph for **Explain simply** or a focused question. To create your own reflection from the sample, first choose **Save sample to Your books**. Then open Explain, type or record your understanding, and choose **Connect ideas to evidence**. Inspect the quotation and use **Find paragraph** before accepting an interpretation.
+4. Keep the generated recall question, open `/recall`, and use **Practise anyway** to try it immediately. Type an answer or record one, review and edit the recognised transcript, then select **Check my answer**. Early practice does not advance the scheduled review. The page → personal explanation → cited evidence → later retrieval loop is Manan’s core contribution.
 5. Optional owner-only workflows: start a short Voice Agents teach-back or select a reflection/real recall results for a Cowork review. Brief text is the default. **Save this review as text** downloads the completed answer locally without another model call; Word generation is a separate explicit choice.
 
 Private agent tools need an owner access code and configured provider access. Do not publish that code in this README or give judges your API keys. Demonstrate these flows in the video or a supervised walkthrough; public readers can exercise the core reading/reflection/recall flow without unlocking them.
@@ -517,7 +535,7 @@ On macOS/Linux, use `cp .env.example .env.local` instead of `Copy-Item`. Keep `.
 
 Open `http://localhost:3000/read` and click **Try a sample · no scan or save** to preview local example text. Choose **Save sample to Your books** only if you want to keep it.
 
-Scroll to **What did this page mean to you?** Record or type a reflection, save it, and select **Connect ideas to evidence**. Inspect the quotes, use **Find paragraph**, then keep the recall question and try it on `/recall` with **Practise anyway**. The original Q&A continues to use Sarvam 105B; the new evidence guide separately uses Gemma 4 through Token Factory.
+If you loaded the sample, choose **Save sample to Your books** first. Open Explain and scroll to **What did this page mean to you?** Record or type a reflection, save it, and select **Connect ideas to evidence**. Inspect the quotes, use **Find paragraph**, then keep the recall question and try it on `/recall` with **Practise anyway**. The original Q&A continues to use Sarvam 105B; the new evidence guide separately uses Gemma 4 through Token Factory.
 
 ### Share a reflection with family
 

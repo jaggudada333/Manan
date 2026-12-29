@@ -1,5 +1,11 @@
 # Evidence-led pitch and demo script
 
+## Published demo
+
+[Watch the final Manan demo on YouTube](https://youtu.be/5Q0b71B2yac) · [Try Manan](https://manan-seven.vercel.app/read)
+
+The film combines authentic recorded interactions, saved results and explanatory animations. The outline below is a guide for a live demonstration, not a frame-by-frame transcript.
+
 ## Pitch
 
 Manan turns a difficult printed page into a clear reading sequence:
@@ -17,14 +23,14 @@ The primary audience is a student reading Marathi material who prefers Hindi exp
 
 - Open `/read` and select Marathi as the book language and Hindi as the thinking language.
 - Open the sample only after the explicit Try a sample action.
-- Check the extracted text; mention that OCR text can be corrected.
+- Check the extracted text; mention that OCR text can be corrected. Save the sample to Your books before creating personal reflections or recall items.
 - Listen in Both mode.
 - Tap one word and inspect its contextual meaning.
 - Write or restore a short reflection.
 - Connect the reflection to exact page quotations.
 - Find the supporting paragraph.
 - Keep one recall question.
-- Open Recall and show saved practice.
+- Open Recall, review/edit a spoken transcript or type an answer, then select Check my answer.
 - Resume the book from Your books.
 - Mention Voice Agents and Cowork only as private owner-access tools.
 
@@ -37,4 +43,4 @@ Say:
 - “This demo uses real implementation flows and a disclosed capture state.”
 - “No user-study learning gains or guaranteed results are claimed.”
 
-No video, submission form or external publication is part of this repository change.
+The published demo is linked above. Private tool access and live provider availability are separate from watching the video.

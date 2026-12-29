@@ -1,6 +1,6 @@
 # Manan documentation
 
-Start with the [project overview](../README.md) or the [reviewer walkthrough](../REVIEWER-GUIDE.md). Run setup and verification commands from the repository root unless a document states otherwise.
+Start with the [project overview](../README.md), [demo video](https://youtu.be/5Q0b71B2yac) or [reviewer walkthrough](../REVIEWER-GUIDE.md). Run setup and verification commands from the repository root unless a document states otherwise.
 
 ## Features and setup
 
