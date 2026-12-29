@@ -436,6 +436,10 @@ Recorded verification covers book continuity and source correction. Test suites 
 
 Run from the repository root. Browser suites require a running local app, Playwright and its Chromium browser (or the existing installation selected with `MANAN_PLAYWRIGHT` / `MANAN_CHROMIUM` where supported); they use disposable test data. Do not run restore tests against your personal reading library.
 
+All four browser suites default to `http://localhost:3000`. For another port, set `MANAN_TEST_URL` to the running server's origin before starting the tests.
+
+The [Repository checks workflow](.github/workflows/ci.yml) runs on pushes and pull requests to `main`, and can also be started manually. It installs locked application dependencies, runs lint and offline regressions, builds the production app, checks types and runs all four browser suites against that build. Browser tooling is pinned and installed separately in the runner's temporary directory. The workflow needs no provider keys or GitHub secrets and does not deploy the app. Backup tests cover malformed imports and injected transaction rollback in disposable browser storage. The first hosted CI result will be available after this workflow is pushed; local checks are separate evidence.
+
 ```bash
 node --experimental-strip-types --test lib/server/model-output.test.mjs
 node scripts/test-library.mjs
