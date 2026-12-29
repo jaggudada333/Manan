@@ -27,4 +27,4 @@ npm run lint
 npm run build
 ```
 
-The feature tests mock model responses and exercise the real route handlers. Live provider verification and a browser microphone test are separate checks. Manually try the sample page, record and edit a reflection, save it, reload the same page, generate an evidence map, visit a citation, and keep/locate its recall question. Test denied microphone permission, empty audio and storage errors as well.
+The feature tests mock model responses and exercise the real route handlers. Live provider verification and a browser microphone test are separate checks. Manually confirm the sample makes no provider request or save until selected, search for Unicode page text and a reflection, adjust reading comfort and reload, then record/edit a reflection, generate an evidence map, visit a citation, and keep/locate its recall question. Test denied microphone permission, empty audio and storage errors as well.

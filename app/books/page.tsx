@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { ResumeCard } from "@/components/ResumeCard";
 import { langName } from "@/lib/languages";
 import { deleteBook, deletePage, loadLibrary, renameBook, type SavedBook } from "@/lib/client/library";
 import { backupJson, mergeBackup, replaceBackup, validateBackup, type MananBackup } from "@/lib/client/backup";
+import { searchLocalLibrary, type LocalSearchResult } from "@/lib/client/reader-data";
 
 export default function BooksPage() {
   const [books, setBooks] = useState<SavedBook[]>([]);
@@ -18,7 +20,13 @@ export default function BooksPage() {
   const [name, setName] = useState("");
   const [pending, setPending] = useState<MananBackup | null>(null);
   const [restoreBusy, setRestoreBusy] = useState(false);
+  const [query, setQuery] = useState("");
+  const [searchState, setSearchState] = useState<{ query: string; results: LocalSearchResult[]; loading: boolean; error: string }>({ query: "", results: [], loading: false, error: "" });
   const fileRef = useRef<HTMLInputElement>(null);
+  const cleanQuery = query.trim();
+  const currentSearch = searchState.query === cleanQuery
+    ? searchState
+    : { query: cleanQuery, results: [], loading: cleanQuery.length > 0 && ready, error: "" };
 
   async function refresh() {
     setBooks(await loadLibrary());
@@ -34,6 +42,20 @@ export default function BooksPage() {
       setStorage(`Approx. ${used < 1 ? "<1" : used.toFixed(1)} MB used of ${(info.quota / 1024 / 1024).toFixed(0)} MB browser allowance.`);
     }).catch(() => setStorage("Storage usage is unavailable in this browser."));
   }, []);
+
+  useEffect(() => {
+    const clean = query.trim();
+    if (!clean || !ready) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
+      setSearchState({ query: clean, results: [], loading: true, error: "" });
+      searchLocalLibrary(books, clean)
+        .then((results) => { if (active) setSearchState({ query: clean, results, loading: false, error: "" }); })
+        .catch(() => { if (active) setSearchState({ query: clean, results: [], loading: false, error: "Could not search saved reading. Check browser storage and try again." }); });
+    }, 140);
+    return () => { active = false; clearTimeout(timer); };
+  }, [books, query, ready]);
 
   async function exportBackup() {
     setError("");
@@ -93,6 +115,38 @@ export default function BooksPage() {
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink/70">Rename books, manage pages or make a versioned local backup. Backups contain reading material and saved photos, but never owner codes or provider credentials.</p>
         <p className="mt-3 text-sm text-muted">{storage}</p>
 
+        <section aria-label="Search your library" className="mt-8 rounded-2xl border border-ink/15 p-5">
+          <label htmlFor="library-search" className="font-serif text-2xl">Find something you saved</label>
+          <p className="mt-1 text-sm text-muted">Search page text, saved words and reflections on this device.</p>
+          <input
+            id="library-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search in any language"
+            className="mt-4 w-full rounded-xl border border-ink/20 bg-paper px-4 py-3"
+          />
+          {cleanQuery && (
+            <div className="mt-4 space-y-3" aria-live="polite">
+              {!ready && <p role="status" className="text-sm text-muted">Opening your library…</p>}
+              {currentSearch.loading && <p role="status" className="text-sm text-muted">Searching saved reading…</p>}
+              {currentSearch.error && <p role="alert" className="text-sm text-maroon">{currentSearch.error}</p>}
+              {ready && !currentSearch.loading && !currentSearch.error && currentSearch.results.length === 0 && <p className="text-sm text-muted">No saved matches. Try another word or phrase.</p>}
+              {ready && currentSearch.results.map((result) => (
+                <article key={result.id} className="rounded-xl border border-ink/10 bg-paper/70 p-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <span className="font-medium text-maroon">{result.kind}</span>
+                    <span>{result.bookTitle} · {result.pageLabel}</span>
+                    {result.historical && <span className="rounded-full bg-saffron/20 px-2 py-1 text-ink">Historical source — not current text</span>}
+                  </div>
+                  <p className="mt-2 break-words text-sm">{result.excerpt}</p>
+                  <Link href={result.href} className="mt-3 inline-block text-sm font-medium text-maroon underline underline-offset-4">Open result</Link>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         <div className="mt-10 flex flex-wrap gap-3">
           <button disabled={restoreBusy} onClick={exportBackup} className="rounded-full bg-ink px-5 py-3 font-medium text-paper disabled:opacity-50">Export backup</button>
           <input ref={fileRef} type="file" accept=".json,application/json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void chooseFile(file); event.target.value = ""; }} />
@@ -133,6 +187,7 @@ export default function BooksPage() {
                   <button disabled={restoreBusy} onClick={() => { setRenaming(book.id); setName(book.title); }} className="text-sm text-maroon underline disabled:opacity-50">Rename</button>
                 </div>
               )}
+              {book.pages.length > 0 && <ResumeCard book={book} page={book.pages.find((page) => page.id === book.lastPage) ?? book.pages[0]} />}
               <div className="mt-5 grid gap-3">
                 {book.pages.map((page) => (
                   <div key={page.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">

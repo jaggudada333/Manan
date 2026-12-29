@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { get, set } from "idb-keyval";
 import { addPage, applyCorrection, loadLibrary, reflectionKey, updatePage, type ReadingStep, type SavedBook, type SavedPage } from "@/lib/client/library";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Block } from "@/app/api/page/route";
 import { HoldToTalk } from "@/components/HoldToTalk";
 import { ReadingReflection } from "@/components/ReadingReflection";
+import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { LANGUAGES, isLang, langName, type LangCode } from "@/lib/languages";
 import { post, reply, sentences } from "@/lib/client/api";
-import { SAMPLE_BOOK, samplePage } from "@/lib/client/sample";
+import { SAMPLE_BOOK, SAMPLE_LINES, samplePage } from "@/lib/client/sample";
 import { check } from "@/lib/client/align";
 import { addCards, addWord, logFluency, logPage, loadCards, type Card } from "@/lib/client/store";
 import { fetchSpeech, play, say, speechFile, stopVoice, transcribe, unlockAudio } from "@/lib/client/voice";
@@ -23,6 +24,9 @@ type Lens = { word: string; x: number; y: number; data?: WordInfo; error?: strin
 type WordInfo = { word: string; roman: string | null; meaning: string; simple: string; root: string };
 type Coach = { i: number; ok?: boolean[]; said?: string; busy?: boolean; wpm?: number };
 type Talk = { question: string; answer?: string; onPage?: boolean };
+type ReaderPreferences = { fontSize: number; lineSpacing: number; tone: "light" | "dark" };
+const PREFERENCES_KEY = "manan:reader-preferences:v1";
+const DEFAULT_PREFERENCES: ReaderPreferences = { fontSize: 20, lineSpacing: 1.9, tone: "light" };
 
 export default function ReadPage() {
   const [library, setLibrary] = useState<SavedBook[]>([]);
@@ -45,6 +49,11 @@ export default function ReadPage() {
   const [book, setBook] = useState("");
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
+  const [showFirstRead, setShowFirstRead] = useState(true);
+  const [preferences, setPreferences] = useState<ReaderPreferences>(DEFAULT_PREFERENCES);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState<number | null>(null);
@@ -64,6 +73,7 @@ export default function ReadPage() {
   const [parcel, setParcel] = useState<{ file: File; note: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const scanning = useRef(false);
+  const sampleOwnerId = useRef<string | null>(null);
 
   const locked = (!!lens && !lens.data && !lens.error) || saving || thinking || keeping || sharing === "Preparing the audio…" || !!coach?.busy || childBusy || micLive;
   const pageLines = useMemo(() => blocks.map((b) => b.text), [blocks]);
@@ -82,12 +92,42 @@ export default function ReadPage() {
     setSaying(null);
   }, []);
 
+  useEffect(() => {
+    try {
+      setShowFirstRead(window.localStorage.getItem("manan:first-read-guidance-dismissed:v1") !== "yes");
+      const saved: unknown = JSON.parse(window.localStorage.getItem(PREFERENCES_KEY) ?? "null");
+      if (saved && typeof saved === "object") {
+        const value = saved as Partial<ReaderPreferences>;
+        setPreferences({
+          fontSize: [18, 20, 22, 24].includes(value.fontSize as number) ? value.fontSize as number : DEFAULT_PREFERENCES.fontSize,
+          lineSpacing: [1.6, 1.8, 2, 2.2].includes(value.lineSpacing as number) ? value.lineSpacing as number : DEFAULT_PREFERENCES.lineSpacing,
+          tone: value.tone === "dark" ? "dark" : "light",
+        });
+      }
+    } catch {
+      setShowFirstRead(true);
+    } finally {
+      setPreferencesReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesReady) return;
+    try {
+      window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+    } catch {
+      setError("Reading preferences could not be saved in this browser.");
+    }
+  }, [preferences, preferencesReady]);
+
   const readFile = useCallback(
     async (raw: File, lang: LangCode, name: string) => {
       if (scanning.current) return;
       scanning.current = true;
       stop();
       setError(null);
+      setDemoMode(false);
+      sampleOwnerId.current = null;
       setKept(null);
       setTalk(null);
       setLens(null);
@@ -142,11 +182,59 @@ export default function ReadPage() {
   );
 
   const trySample = useCallback(async () => {
-    unlockAudio();
-    if (bookId && from !== "mr-IN") { setError("The sample is Marathi. Start a new book to try it, or scan a page in this book’s language."); return; }
+    stop();
+    setError(null);
+    setNotice("");
+    setDemoMode(true);
+    sampleOwnerId.current = bookId;
+    setBookId(null);
     setFrom("mr-IN");
-    await readFile(await samplePage(), "mr-IN", bookId ? book : (title.trim() || SAMPLE_BOOK));
-  }, [readFile, bookId, book, title, from]);
+    const sampleTitle = title.trim() || SAMPLE_BOOK;
+    setBook(sampleTitle);
+    setTitle(sampleTitle);
+    setTalk(null);
+    setLens(null);
+    setCoach(null);
+    setParcel(null);
+    setSharing(null);
+    setKept(null);
+    setPageCards([]);
+    translations.current.clear();
+    const file = await samplePage();
+    const now = Date.now();
+    const sampleBlocks = SAMPLE_LINES.map((text, index) => ({ id: `sample-${index + 1}`, text, box: null }));
+    setPhoto((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return URL.createObjectURL(file);
+    });
+    setBlocks(sampleBlocks);
+    setDrafts(SAMPLE_LINES.slice());
+    setSavedPage({
+      id: "sample-preview",
+      number: 1,
+      photo: file,
+      blocks: sampleBlocks,
+      original: sampleBlocks,
+      revision: 1,
+      checked: false,
+      step: "read",
+      paragraph: 0,
+      created: now,
+      updated: now,
+    });
+    setPendingPhoto(file);
+    setStep("read");
+    setActive(null);
+    setStage("verify");
+  }, [bookId, stop, title]);
+
+  const sampleRequested = useRef(false);
+  useEffect(() => {
+    if (!libraryReady || stage !== "pick" || sampleRequested.current) return;
+    if (new URLSearchParams(window.location.search).get("sample") !== "1") return;
+    sampleRequested.current = true;
+    void trySample();
+  }, [libraryReady, stage, trySample]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -349,14 +437,14 @@ export default function ReadPage() {
   async function goStep(next: ReadingStep) {
     if (locked) return;
     stop(); setStep(next); requestAnimationFrame(() => document.getElementById("page-reading")?.scrollIntoView({ block: "start", behavior: "smooth" }));
-    if (savedPage && bookId) try { await updatePage(bookId, savedPage.id, (page) => ({ ...page, step: next, updated: Date.now() })); } catch { setError("Could not save reading position. Keep this tab open."); }
+    if (!demoMode && savedPage && bookId) try { await updatePage(bookId, savedPage.id, (page) => ({ ...page, step: next, updated: Date.now() })); } catch { setError("Could not save reading position. Keep this tab open."); }
   }
   const openSaved = useCallback(async (owner: SavedBook, page: SavedPage) => {
     if (locked) return;
     stop(); setSaving(true); setError(null);
     try {
       await updatePage(owner.id, page.id, (p) => p);
-      setPendingPhoto(null); setNotice(""); setBookId(owner.id); setBook(owner.title); setTitle(owner.title); setFrom(owner.from); setTo(owner.to); setSavedPage(page);
+      setDemoMode(false); setPendingPhoto(null); setNotice(""); setBookId(owner.id); setBook(owner.title); setTitle(owner.title); setFrom(owner.from); setTo(owner.to); setSavedPage(page);
       setBlocks(page.blocks); setDrafts(page.blocks.map((b) => b.text)); setStep(page.step); setActive(page.paragraph);
       setPhoto((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(page.photo); });
       translations.current.clear(); setTalk(null); setLens(null); setCoach(null); setParcel(null); setSharing(null); setKept(null);
@@ -375,12 +463,22 @@ export default function ReadPage() {
     const target = pageIdParam ? owner.pages.find((page) => page.id === pageIdParam) : owner.pages.find((page) => page.id === owner.lastPage) ?? owner.pages[0];
     if (target) void openSaved(owner, target);
   }, [libraryReady, library, stage, openSaved]);
-  function libraryHome() { if (locked) return; stop(); setActive(null); setStage("pick"); void refreshLibrary().catch(() => setError("Could not load your books.")); }
+  function libraryHome() { if (locked) return; stop(); setDemoMode(false); setActive(null); setStage("pick"); void refreshLibrary().catch(() => setError("Could not load your books.")); }
   function editSource() { if (locked) return; stop(); setDrafts(blocks.map((b) => b.text)); setStage("verify"); }
   async function confirmSource() {
     if (!savedPage || saving) return;
     setSaving(true); setError(null);
     try {
+      if (demoMode) {
+        const preview = { ...applyCorrection(savedPage, drafts), photo: pendingPhoto ?? savedPage.photo, checked: true };
+        setSavedPage(preview);
+        setBlocks(preview.blocks);
+        setStep(preview.step);
+        setActive(preview.paragraph);
+        setStage("page");
+        setNotice("This is an example page. No scan, notes, reading stats or book were saved.");
+        return;
+      }
       let current = savedPage, ownerId = bookId;
       if (pendingPhoto) {
         // Validate locally before retrying storage; never restart paid OCR.
@@ -402,11 +500,43 @@ export default function ReadPage() {
     } catch (err) { setError((err as Error).message); }
     finally { setSaving(false); }
   }
+  async function saveSample() {
+    if (!demoMode || !savedPage || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const corrected = applyCorrection(savedPage, drafts);
+      const sampleTitle = title.trim() || SAMPLE_BOOK;
+      const stored = await addPage(sampleOwnerId.current, sampleTitle, from, to, pendingPhoto ?? savedPage.photo, corrected.blocks);
+      const checkedPage = await updatePage(stored.book.id, stored.page.id, (page) => ({ ...page, checked: true, step, paragraph: active ?? 0 }));
+      setDemoMode(false);
+      sampleOwnerId.current = null;
+      setPendingPhoto(null);
+      setBookId(stored.book.id);
+      setBook(stored.book.title);
+      setTitle(stored.book.title);
+      setSavedPage(checkedPage);
+      setBlocks(checkedPage.blocks);
+      setDrafts(checkedPage.blocks.map((block) => block.text));
+      setStage("page");
+      setNotice("The sample page was saved to Your books because you chose Save sample.");
+      await refreshLibrary();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  function dismissFirstRead() {
+    setShowFirstRead(false);
+    try { window.localStorage.setItem("manan:first-read-guidance-dismissed:v1", "yes"); }
+    catch { setError("Guidance was hidden for now but could not be remembered by this browser."); }
+  }
   useEffect(() => {
-    if (stage !== "page" || !savedPage || !bookId) return;
+    if (demoMode || stage !== "page" || !savedPage || !bookId) return;
     const timer = setTimeout(() => { void updatePage(bookId, savedPage.id, (p) => ({ ...p, paragraph: active ?? p.paragraph, step })).catch(() => setError("Reading position could not be saved.")); }, 250);
     return () => clearTimeout(timer);
-  }, [active, bookId, savedPage, stage, step]);
+  }, [active, bookId, demoMode, savedPage, stage, step]);
 
   function pick() {
     unlockAudio();
@@ -435,19 +565,31 @@ export default function ReadPage() {
         {stage === "pick" && (
           <motion.section
             key="pick"
-            initial={{ opacity: 0, y: 16 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -12 }}
             className="mx-auto flex max-w-xl flex-col gap-8 px-5 pb-20 pt-10 md:pt-20"
           >
             <h1 className="font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">
               Show me the page<span className="text-maroon">.</span>
             </h1>
+            {showFirstRead && (
+              <aside aria-label="How to start reading" className="rounded-2xl border border-saffron/50 bg-saffron/10 p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-medium">A simple way to begin</p>
+                    <p className="mt-1 text-sm text-ink/75">Read a page → explain it in your words → review one question.</p>
+                    <p className="mt-1 text-xs text-muted">Nothing starts until you choose an action. A sample is an example and stays unsaved unless you save it.</p>
+                  </div>
+                  <button type="button" onClick={dismissFirstRead} aria-label="Dismiss reading guidance" className="shrink-0 rounded-full border border-ink/20 px-3 py-1 text-sm hover:border-maroon">Dismiss</button>
+                </div>
+              </aside>
+            )}
             <section aria-label="Your books" className="rounded-2xl border border-ink/20 p-4">
               <h2 className="font-serif text-2xl">Your books</h2>
               <p className="mt-2 text-sm text-muted">Pages, photos and notes stay in this browser. Clearing site data removes them; there is no account sync.</p>
-              {!libraryReady ? <p role="status">Opening your library…</p> : library.length === 0 ? <p className="mt-3 text-sm">Start your first book below.</p> : library.map((item) => <div key={item.id} className="mt-4 border-t border-ink/15 pt-3"><h3 className="font-medium">{item.title}</h3><p className="text-xs text-muted">{item.pages.length} saved pages · {langName(item.from)} → {langName(item.to)}</p><div className="mt-2 flex flex-wrap gap-2"><button disabled={saving} onClick={() => void openSaved(item, item.pages.find((p) => p.id === item.lastPage) || item.pages[0])} className="rounded-full bg-ink px-4 py-2 text-sm text-paper">Resume {item.title}</button>{item.pages.map((p) => <button key={p.id} disabled={saving} onClick={() => void openSaved(item, p)} className="rounded-full border border-ink/20 px-3 py-2 text-sm">Page {p.number}{!p.checked ? " · check text" : ""}</button>)}</div></div>)}
-              <button onClick={() => { setBookId(null); setSavedPage(null); setTitle(""); setBook(""); }} className="mt-4 text-sm text-maroon underline">Start a new book</button>
+              {!libraryReady ? <p role="status">Opening your library…</p> : library.length === 0 ? <p className="mt-3 text-sm">No saved books yet. Start reading below.</p> : library.map((item) => <div key={item.id} className="mt-4 border-t border-ink/15 pt-3"><h3 className="font-medium">{item.title}</h3><p className="text-xs text-muted">{item.pages.length} saved {item.pages.length === 1 ? "page" : "pages"} · {langName(item.from)} → {langName(item.to)}</p><div className="mt-2 flex flex-wrap gap-2"><button disabled={saving} onClick={() => void openSaved(item, item.pages.find((p) => p.id === item.lastPage) || item.pages[0])} className="rounded-full bg-ink px-4 py-2 text-sm text-paper">Continue reading: {item.title}</button>{item.pages.map((p) => <button key={p.id} disabled={saving} onClick={() => void openSaved(item, p)} className="rounded-full border border-ink/20 px-3 py-2 text-sm">Page {p.number}{!p.checked ? " · check text" : ""}</button>)}</div></div>)}
+              <button onClick={() => { setDemoMode(false); setBookId(null); setSavedPage(null); setTitle(""); setBook(""); }} className="mt-4 text-sm text-maroon underline">Start a new book</button>
             </section>
             <label className="text-sm">{bookId ? "Adding the next page to" : "Book title"}<input aria-label="Book title" maxLength={120} value={title} readOnly={!!bookId} onChange={(e) => setTitle(e.target.value)} placeholder="For example, My Marathi reader" className="mt-2 w-full rounded-xl border border-ink/20 bg-paper p-3" /></label>
             <div className="grid grid-cols-2 gap-3">
@@ -456,12 +598,13 @@ export default function ReadPage() {
             </div>
             <div className="flex flex-col gap-3">
               <button onClick={pick} disabled={!libraryReady || saving} className="rounded-2xl bg-maroon px-6 py-5 text-lg font-semibold text-paper hover:bg-ink">
-                Snap a page
+                Start reading · photograph a page
               </button>
               <button onClick={trySample} disabled={!libraryReady || saving} className="rounded-2xl border border-ink/20 px-6 py-4 text-ink hover:border-maroon hover:text-maroon">
-                No book nearby? Try a sample Marathi page
+                Try a sample · no scan or save
               </button>
             </div>
+            <p className="text-xs text-muted">The sample uses prewritten example text locally. It makes no provider request and does not change your books or reading statistics unless you explicitly save it.</p>
             {error && <p className="rounded-xl bg-maroon/10 px-4 py-3 text-maroon">{error}</p>}
             <p className="text-sm text-muted">Hold the phone flat over one page, in good light. Page photos are saved in your browser and sent to Sarvam when scanned.</p>
           </motion.section>
@@ -470,9 +613,9 @@ export default function ReadPage() {
         {stage === "reading" && (
           <motion.section
             key="reading"
-            initial={{ opacity: 0 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0 }}
             className="mx-auto flex max-w-md flex-col items-center gap-6 px-5 pt-10"
           >
             <div className="relative w-full overflow-hidden rounded-2xl shadow-2xl shadow-ink/20">
@@ -480,8 +623,8 @@ export default function ReadPage() {
               {photo && <img src={photo} alt="Your page" className="w-full" />}
               <motion.div
                 className="absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-saffron/40 to-transparent"
-                animate={{ top: ["-20%", "100%"] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                animate={reducedMotion ? undefined : { top: ["-20%", "100%"] }}
+                transition={reducedMotion ? { duration: 0 } : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
               />
             </div>
             <p className="font-serif text-2xl">Reading the {langName(from)} page…</p>
@@ -494,9 +637,9 @@ export default function ReadPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {photo && <img src={photo} alt="Original page for checking extracted text" className="w-full rounded-xl" />}
             </div>
-            <div><p className="label">{book} · Page {savedPage.number}</p><h1 className="mt-3 font-serif text-4xl">Check the page text</h1><p className="mt-3 text-sm text-muted">Compare each paragraph with the photo before listening or asking questions. Corrections stay local and do not run OCR again.</p><p className="mt-2 text-sm text-muted">Changing source text clears old answers, translations, evidence and review links. Old recall cards are excluded; your saved reflection stays for rechecking.</p>
+            <div><p className="label">{demoMode ? "Example page · not saved" : `${book} · Page ${savedPage.number}`}</p><h1 className="mt-3 font-serif text-4xl">Check the page text</h1><p className="mt-3 text-sm text-muted">{demoMode ? "This sample uses prewritten example text. It does not scan the image, call a provider or save a book." : "Compare each paragraph with the photo before listening or asking questions. Corrections stay local and do not run OCR again."}</p>{!demoMode && <p className="mt-2 text-sm text-muted">Changing source text clears old answers, translations, evidence and review links. Old recall cards are excluded; your saved reflection stays for rechecking.</p>}
               {drafts.map((text, i) => <label key={i} className="mt-4 block text-sm">Paragraph {i + 1}<textarea aria-label={`Paragraph ${i + 1} text`} value={text} maxLength={2000} disabled={saving} onChange={(e) => setDrafts((all) => all.map((t, j) => j === i ? e.target.value : t))} rows={4} className="mt-2 w-full rounded-xl border border-ink/20 bg-paper p-3 font-deva text-lg" /></label>)}
-              <div className="mt-5 flex flex-wrap gap-3"><button disabled={saving} onClick={() => void confirmSource()} className="rounded-full bg-maroon px-5 py-3 text-paper">{saving ? "Saving…" : "Confirm text and read"}</button><button disabled={saving} onClick={() => setDrafts(savedPage.original.map((b) => b.text))} className="rounded-full border border-ink/20 px-4 py-3">Restore original extraction</button>{savedPage.checked && <button disabled={saving} onClick={() => { setStage("page"); setError(null); }} className="text-sm underline">Cancel corrections</button>}<button disabled={saving} onClick={libraryHome} className="text-sm underline">Back to books</button></div>
+              <div className="mt-5 flex flex-wrap gap-3"><button disabled={saving} onClick={() => void confirmSource()} className="rounded-full bg-maroon px-5 py-3 text-paper">{saving ? "Saving…" : "Confirm text and read"}</button>{demoMode && <button disabled={saving} onClick={() => void saveSample()} className="rounded-full border border-ink/20 px-4 py-3">Save sample to Your books</button>}<button disabled={saving} onClick={() => setDrafts(savedPage.original.map((b) => b.text))} className="rounded-full border border-ink/20 px-4 py-3">Restore original extraction</button>{savedPage.checked && !demoMode && <button disabled={saving} onClick={() => { setStage("page"); setError(null); }} className="text-sm underline">Cancel corrections</button>}<button disabled={saving} onClick={libraryHome} className="text-sm underline">Back to books</button></div>
               {error && <p role="alert" className="mt-4 text-maroon">{error}</p>}
             </div>
           </section>
@@ -505,15 +648,35 @@ export default function ReadPage() {
         {stage === "page" && (
           <motion.section
             key="page"
-            initial={{ opacity: 0, y: 16 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -12 }}
             className="mx-auto grid max-w-6xl gap-8 px-5 pb-40 pt-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:px-10"
           >
             <nav aria-label="Page reading tools" className="rounded-2xl border border-ink/15 bg-paper p-5 md:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="font-serif text-2xl">{book} · Page {savedPage?.number}</h1><p className="text-xs text-muted">{blocks.length} paragraphs · {langName(from)} → {langName(to)} · saved on this device</p></div><div className="flex gap-3"><button disabled={locked} onClick={editSource} className="text-sm text-maroon underline">Correct page text</button><button disabled={locked} onClick={libraryHome} className="text-sm underline">Your books / next page</button></div></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="font-serif text-2xl">{book} · Page {savedPage?.number}</h1><p className="text-xs text-muted">{blocks.length} paragraphs · {langName(from)} → {langName(to)} · {demoMode ? "example only · not saved" : "saved on this device"}</p></div><div className="flex flex-wrap gap-3"><button disabled={locked} onClick={editSource} className="text-sm text-maroon underline">Correct page text</button>{demoMode && <button disabled={saving} onClick={() => void saveSample()} className="text-sm text-maroon underline">Save sample to Your books</button>}<button disabled={locked} onClick={libraryHome} className="text-sm underline">Your books / next page</button></div></div>
               <div className="mt-4 flex flex-wrap gap-2">{(["read", "explain", "review"] as const).map((item, i) => <button key={item} disabled={locked} aria-current={step === item ? "step" : undefined} onClick={() => void goStep(item)} className={`rounded-full border border-ink/20 px-5 py-2 capitalize ${step === item ? "bg-ink text-paper" : ""}`}>{i + 1}. {item}</button>)}</div>
               <p className="mt-3 text-sm text-muted">{step === "read" ? "Listen or explore a paragraph, then explain the idea in your words." : step === "explain" ? "Make a reflection, check its evidence, then keep a question for review." : "Revisit questions saved from this page, or add another page to your book."}</p>
               {notice && <p role="status" className="mt-3 text-sm">{notice}</p>}
+              <fieldset aria-label="Reading preferences" className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-ink/10 p-3">
+                <legend className="px-1 text-xs font-medium text-muted">Reading comfort</legend>
+                <label className="flex flex-col gap-1 text-xs text-muted">Text size
+                  <select aria-label="Reading text size" value={preferences.fontSize} onChange={(event) => setPreferences((current) => ({ ...current, fontSize: Number(event.target.value) }))} className="rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm text-ink">
+                    {[18, 20, 22, 24].map((size) => <option key={size} value={size}>{size}px</option>)}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs text-muted">Line spacing
+                  <select aria-label="Reading line spacing" value={preferences.lineSpacing} onChange={(event) => setPreferences((current) => ({ ...current, lineSpacing: Number(event.target.value) }))} className="rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm text-ink">
+                    {[1.6, 1.8, 2, 2.2].map((spacing) => <option key={spacing} value={spacing}>{spacing}×</option>)}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs text-muted">Page appearance
+                  <select aria-label="Reading page appearance" value={preferences.tone} onChange={(event) => setPreferences((current) => ({ ...current, tone: event.target.value === "dark" ? "dark" : "light" }))} className="rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm text-ink">
+                    <option value="light">Light</option><option value="dark">Dark</option>
+                  </select>
+                </label>
+                <p className="basis-full text-xs text-muted">These choices stay in this browser and do not change your backup or reading position.</p>
+              </fieldset>
             </nav>
             <div className="md:sticky md:top-6 md:self-start">
               <div className="relative overflow-hidden rounded-2xl shadow-2xl shadow-ink/20">
@@ -595,7 +758,7 @@ export default function ReadPage() {
                 </label>
               </div>
 
-              <article className="flex flex-col gap-4">
+              <article className={`flex flex-col gap-4 rounded-xl p-2 ${preferences.tone === "dark" ? "bg-[#241b17] text-[#fff5e8]" : "bg-paper text-ink"}`}>
                 {blocks.map((b, i) => {
                   let n = -1;
                   const marks = coach?.i === i ? coach.ok : undefined;
@@ -603,9 +766,10 @@ export default function ReadPage() {
                   <p
                     key={b.id}
                     onClick={() => coach && !coach.busy && setCoach({ i })}
-                    className={`rounded-xl px-3 py-2 font-deva text-xl leading-[1.9] transition ${
+                    className={`break-words rounded-xl px-3 py-2 font-deva transition ${
                       coach?.i === i ? "bg-maroon/5 ring-1 ring-maroon/30" : active === i ? "bg-saffron/20" : ""
                     }`}
+                    style={{ fontSize: `${preferences.fontSize}px`, lineHeight: preferences.lineSpacing }}
                   >
                     {b.text.split(/(\s+)/).map((w, k) => {
                       if (/\s/.test(w) || !w) return w;
@@ -623,7 +787,7 @@ export default function ReadPage() {
                           }}
                           className={`cursor-pointer rounded decoration-2 underline-offset-4 ${
                             missed
-                              ? "bg-maroon/15 text-maroon underline decoration-maroon decoration-wavy"
+                              ? preferences.tone === "dark" ? "bg-maroon/60 text-[#fff5e8] underline decoration-saffron decoration-wavy" : "bg-maroon/15 text-maroon underline decoration-maroon decoration-wavy"
                               : marks
                                 ? "text-emerald-800"
                                 : "decoration-saffron hover:underline"
@@ -656,11 +820,11 @@ export default function ReadPage() {
               <button disabled={locked} onClick={() => void goStep("explain")} className="mt-5 rounded-full bg-ink px-5 py-3 text-paper">Next: Explain in my words →</button>
               </div>
               <div hidden={step !== "explain"}>
-              <ReadingReflection key={`${bookId}:${savedPage?.id}:${savedPage?.revision}:${from}:${to}`} lines={pageLines} from={from} to={to} book={book || "A page"} source={source} storageKey={savedPage && bookId ? reflectionKey(bookId, savedPage, to) : undefined} onBusyChange={setChildBusy} onKept={() => { void refreshCards(); setStep("review"); }} onBegin={stop} onLocate={(i) => { stop(); setActive(i); setStep("read"); document.querySelectorAll("article > p")[i]?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />
+              {demoMode ? <section aria-label="Example explanation" className="rounded-2xl border border-saffron/40 bg-saffron/10 p-5"><p className="label text-maroon">Example · not a saved explanation</p><h2 className="mt-2 font-serif text-2xl">Explain it in your own words</h2><p className="mt-3 text-sm text-muted">This sample shows the kind of connection a reader might make. It is prewritten example content, not your reflection.</p><p className="mt-3 rounded-xl bg-paper p-4">Example: The librarian helps children find stories they can enjoy.</p><blockquote className="mt-3 border-l-2 border-saffron pl-3 font-deva text-sm">{SAMPLE_LINES[1]}</blockquote><button onClick={() => void goStep("review")} className="mt-4 rounded-full bg-ink px-5 py-3 text-paper">Next: Review example →</button></section> : <ReadingReflection key={`${bookId}:${savedPage?.id}:${savedPage?.revision}:${from}:${to}`} lines={pageLines} from={from} to={to} book={book || "A page"} source={source} storageKey={savedPage && bookId ? reflectionKey(bookId, savedPage, to) : undefined} onBusyChange={setChildBusy} onKept={() => { void refreshCards(); setStep("review"); }} onBegin={stop} onLocate={(i) => { stop(); setActive(i); setStep("read"); document.querySelectorAll("article > p")[i]?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" }); }} />}
 
               <button disabled={locked} onClick={() => void goStep("review")} className="mt-5 rounded-full bg-ink px-5 py-3 text-paper">Next: Review saved questions →</button>
               </div>
-              {step === "review" && <section id="page-review" aria-label="Review this page" className="rounded-2xl border border-ink/20 p-5"><h2 className="font-serif text-3xl">Make this page stay with you.</h2><p className="mt-3 text-sm text-muted">{pageCards.length} questions and words saved from this version of the page. Practising early does not change their due dates.</p>{pageCards.map((card) => <details key={card.id} className="mt-4 rounded-xl bg-paper p-3"><summary>{card.q}</summary><p className="mt-2">{card.a}</p></details>)}{!pageCards.length && <p className="mt-3 text-sm">Keep a question from your evidence map, or use Keep this page to generate recall cards.</p>}<div className="mt-5 flex flex-wrap gap-3"><Link href={recallUrl} className="rounded-full bg-maroon px-5 py-3 text-paper">Practise this book aloud →</Link><button disabled={locked} onClick={libraryHome} className="rounded-full border border-ink/20 px-5 py-3">Add the next page / resume another</button></div></section>}
+              {step === "review" && <section id="page-review" aria-label="Review this page" className="rounded-2xl border border-ink/20 p-5"><h2 className="font-serif text-3xl">Make this page stay with you.</h2>{demoMode ? <div className="mt-4 rounded-xl bg-saffron/10 p-4"><p className="label text-maroon">Example question · not saved or scheduled</p><p className="mt-2 font-serif text-xl">Who suggests a new story to each child?</p><details className="mt-3"><summary className="cursor-pointer">Show example answer</summary><p className="mt-2">The librarian suggests a story.</p></details><p className="mt-3 text-sm text-muted">Save the sample to Your books if you want to keep reading it. This example does not change your recall schedule.</p></div> : <><p className="mt-3 text-sm text-muted">{pageCards.length} questions and words saved from this version of the page. Practising early does not change their due dates.</p>{pageCards.map((card) => <details key={card.id} className="mt-4 rounded-xl bg-paper p-3"><summary>{card.q}</summary><p className="mt-2">{card.a}</p></details>)}{!pageCards.length && <p className="mt-3 text-sm">Keep a question from your evidence map, or use Keep this page to generate recall cards.</p>}<div className="mt-5 flex flex-wrap gap-3"><Link href={recallUrl} className="rounded-full bg-maroon px-5 py-3 text-paper">Practise this book aloud →</Link><button disabled={locked} onClick={libraryHome} className="rounded-full border border-ink/20 px-5 py-3">Add the next page / resume another</button></div></>}</section>}
               <AnimatePresence>
                 {talk && step === "read" && (
                   <motion.div
@@ -705,11 +869,11 @@ export default function ReadPage() {
                 <HoldToTalk label={`Hold to ask in ${langName(to)}`} busy={locked && !micLive} onRecordingChange={setMicLive} onClip={ask} onError={setError} />
               )}
               <button
-                onClick={keep}
-                disabled={locked || kept !== null}
+                onClick={() => demoMode ? void saveSample() : void keep()}
+                disabled={locked || (!demoMode && kept !== null)}
                 className="rounded-full border border-ink/20 bg-paper px-5 py-3 font-medium hover:border-maroon hover:text-maroon disabled:opacity-50"
               >
-                {keeping ? "Keeping…" : kept !== null ? "Kept" : "Keep this page"}
+                {demoMode ? saving ? "Saving…" : "Save sample to Your books" : keeping ? "Keeping…" : kept !== null ? "Kept" : "Keep this page"}
               </button>
               <button disabled={locked} onClick={libraryHome} className="hidden rounded-full px-4 py-3 text-muted hover:text-ink sm:block">
                 New page
@@ -753,6 +917,7 @@ export default function ReadPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      <Footer />
     </main>
   );
 }

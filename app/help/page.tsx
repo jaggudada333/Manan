@@ -11,6 +11,8 @@ const TOPICS: { title: string; items: [string, string][] }[] = [
     items: [
       ["How do I take a good photo of a page?", "Lay the book flat in daylight, hold the phone straight above it and fill the screen with one page. Shadows across the text and pages photographed at a steep angle are the most common reasons for missed lines."],
       ["Can I continue a book later?", "Yes. Give the book a title, scan a page and check its text. Your books lets you resume a saved page or add the next one. The language pair is fixed for that book. Everything stays on this browser; there is no cross-device sync."],
+      ["Does the sample scan a page or save a book?", "No. The sample uses prewritten example text locally, with no OCR or provider request. It stays out of Your books and reading statistics unless you choose Save sample to Your books."],
+      ["Can I search my saved reading?", "Yes. Your books searches page text, saved vocabulary and reflections on this device. Open result returns to its saved page; notes from an older source revision are labelled historical."],
       ["Can I fix a scanning mistake?", "Yes. Check page text appears after scanning. Edit each paragraph locally, then Confirm text and read. Correct page text lets you return later. Changes clear old AI results and exclude recall cards tied to the old version; your saved reflection is preserved for rechecking."],
       ["Do I need an account?", "No. Open the site, snap a page and listen. Nothing asks for your name, email or phone number."],
       ["Can I use it like an app?", "Yes. In Chrome on Android tap ⋮ then “Add to Home screen”. On iPhone, in Safari tap Share then “Add to Home Screen”."],
@@ -20,6 +22,7 @@ const TOPICS: { title: string; items: [string, string][] }[] = [
     title: "Listening and reading along",
     items: [
       ["What do the three reading buttons do?", "The first reads the page in the book's own language. The second reads it in the language you chose for yourself. Both reads each sentence from the page and then says it again in your language."],
+      ["Can I change how the page looks?", "Reading comfort lets you choose text size, line spacing and light or dark page presentation. These choices are saved in this browser and are not part of your backup."],
       ["How does the read-along coach score me?", "Tap “I'll read it myself”, hold the button and read the paragraph aloud. Manan compares what it heard with the printed words, marks the ones that need practice and shows how many words a minute you read correctly. Tap a marked word to hear it slowly."],
       ["I hear nothing on my iPhone.", "Check the silent switch on the side of the phone, then tap the play button once more. iPhones only allow sound after you touch the page."],
     ],

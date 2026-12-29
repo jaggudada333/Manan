@@ -51,11 +51,11 @@
 
 Manan helps a reader move from hearing a printed page to explaining it in their own words, checking that explanation against the source, and remembering it later. It is built for **Resolution 01: Read More Books** in the Sarvam Year-End Hackathon.
 
-[Open Manan](https://manan-seven.vercel.app) · [Try the sample page](https://manan-seven.vercel.app/read) · [Reviewer walkthrough](REVIEWER-GUIDE.md)
+[Open Manan](https://manan-seven.vercel.app) · [Try the local sample](https://manan-seven.vercel.app/read?sample=1) · [Reviewer walkthrough](REVIEWER-GUIDE.md)
 
 <a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="100%" alt="Manan landing page with its floating open book and Read any page, Remember it introduction" /></a>
 
-The core reading flow needs no sign-up. Choose the book and thinking languages, load the sample Marathi page, check its extracted text, then follow **Read → Explain → Review**. Books, page photos and reading position are saved locally so you can resume without another OCR call. Voice Agents and Cowork are separate, private owner-only tools; they are not required for the public reading loop.
+The core reading flow needs no sign-up. Scan a page or try the local Marathi sample, then follow **Read → Explain → Review**. Loading the sample uses prewritten example text without OCR or provider requests; optional audio and study tools still run only when selected. The sample stays unsaved unless you choose to save it. Your books provides a return card and local search across saved text, words and reflections. Reading size, spacing and light/dark presentation stay in this browser.
 
 ---
 
@@ -90,7 +90,7 @@ Indian tradition frames deep learning in three stages. Manan maps each stage dir
 
 | Stage | Sanskrit | User Action | What Manan Does |
 |---|---|---|---|
-| **01 · Hear it** | **Shravan (श्रवण)** | Snap a printed page or load the sample | **Sarvam Vision** extracts ordered paragraphs with bounding coordinates; **Bulbul** reads aloud line by line while highlighting each paragraph directly on the page photo. |
+| **01 · Hear it** | **Shravan (श्रवण)** | Scan a printed page or load the local sample | **Sarvam Vision** extracts scanned pages; the sample uses local prewritten text. **Bulbul** reads aloud line by line while highlighting each paragraph directly on the page photo. |
 | **02 · Reflect on it** | **Manan (मनन)** | Explore words, ask questions, read aloud, or record a reflection | **Saaras + Sarvam 105B** support spoken Q&A and read-along alignment. **Dictate** cleans spoken reflections; **Token Factory / Gemma 4** connects ideas to exact page quotes. |
 | **03 · Make it yours** | **Nididhyasan (निदिध्यासन)** | Keep the page or a guide's recall question | Page ideas and evidence-linked guide questions enter the recall queue. On `/recall`, **Sarvam Prism** grades spoken answers on a 4-level scale and spaces the next review. |
 
@@ -176,7 +176,7 @@ The language selector offers 10 Indic languages plus English and a direct route 
 <summary><b>Full capability descriptions</b></summary>
 
 1. **Page Capture & Layout Highlighting (`/read`):**
-   Upload or photograph any printed page (or click **Try a sample Marathi page**). `POST /api/page` submits the image to Sarvam Vision and polls `GET /api/page?job=...` until ordered text blocks and bounding boxes are ready. As Bulbul reads, the active paragraph highlights in sync on both the photo and the text pane.
+   Upload or photograph any printed page to call `POST /api/page`, which submits it to Sarvam Vision and polls `GET /api/page?job=...` until ordered text blocks and bounding boxes are ready. **Try a sample** instead loads local, prewritten example text without OCR or a provider request. As Bulbul reads, the active paragraph highlights in sync on both the photo and the text pane.
 2. **Bridge Mode (`Book` · `Mine` · `Both`):**
    Switch between hearing the page in its original language, in your thinking language, or in **Bridge Mode (`Both`)**, where each sentence is spoken in the book's language and immediately followed by its translation via **Sarvam Translate**.
 3. **Word Lens & Personal Word Bank:**
@@ -205,10 +205,11 @@ The language selector offers 10 Indic languages plus English and a direct route 
 
 **New: book continuity, Read → Explain → Review and OCR correction.** See [BOOK-CONTINUITY.md](BOOK-CONTINUITY.md) for storage, source invalidation, migration and offline regression checks. Gallery result screenshots show earlier verified UI states; the current flow adds the book library and mandatory text-check step.
 
-1. Open `/read`, name a book and choose its book/thinking languages, then scan a page or load the sample. **Check page text** lets you fix OCR locally before AI actions. Confirm it to enter **Read → Explain → Review**. **Your books / next page** reopens saved pages or adds another page to the same book without rescanning old pages.
-2. Listen in Both mode or tap a word. Type or record a reflection, then choose **Connect ideas to evidence**. Inspect the exact quotation and use **Find paragraph** before accepting an interpretation.
-3. Keep the generated recall question, open `/recall`, and use **Practise anyway** to try it immediately. The page → personal explanation → cited evidence → later retrieval loop is Manan’s core contribution.
-4. Optional owner-only workflows: start a short Voice Agents teach-back or select a reflection/real recall results for a Cowork review. Brief text is the default. **Save this review as text** downloads the completed answer locally without another model call; Word generation is a separate explicit choice.
+1. Open `/read`, name a book and choose its book/thinking languages, then scan a page or try the local sample. **Check page text** lets you fix OCR locally before AI actions. Save the sample only if you want it in Your books. Your books shows a saved return card and searches page text, vocabulary and reflections locally; results open their saved page and mark historical notes separately.
+2. Adjust reading text size, line spacing and light/dark appearance from **Reading comfort**. These presentation preferences stay in the browser and do not enter backups.
+3. Listen in Both mode or tap a word. Type or record a reflection, then choose **Connect ideas to evidence**. Inspect the exact quotation and use **Find paragraph** before accepting an interpretation.
+4. Keep the generated recall question, open `/recall`, and use **Practise anyway** to try it immediately. The page → personal explanation → cited evidence → later retrieval loop is Manan’s core contribution.
+5. Optional owner-only workflows: start a short Voice Agents teach-back or select a reflection/real recall results for a Cowork review. Brief text is the default. **Save this review as text** downloads the completed answer locally without another model call; Word generation is a separate explicit choice.
 
 Private agent tools need an owner access code and configured provider access. Do not publish that code in this README or give judges your API keys. Demonstrate these flows in the video or a supervised walkthrough; public readers can exercise the core reading/reflection/recall flow without unlocking them.
 
@@ -508,7 +509,7 @@ npm run dev
 
 On macOS/Linux, use `cp .env.example .env.local` instead of `Copy-Item`. Keep `.env.local` private.
 
-Open `http://localhost:3000/read` and click **Try a sample Marathi page** to test the entire flow without a physical book.
+Open `http://localhost:3000/read` and click **Try a sample · no scan or save** to preview local example text. Choose **Save sample to Your books** only if you want to keep it.
 
 Scroll to **What did this page mean to you?** Record or type a reflection, save it, and select **Connect ideas to evidence**. Inspect the quotes, use **Find paragraph**, then keep the recall question and try it on `/recall` with **Practise anyway**. The original Q&A continues to use Sarvam 105B; the new evidence guide separately uses Gemma 4 through Token Factory.
 

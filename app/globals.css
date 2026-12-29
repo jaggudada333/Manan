@@ -29,6 +29,11 @@ body {
   font-family: var(--font-sans);
 }
 
+:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 3px;
+}
+
 /* Large light serif headlines with tight spacing. */
 .display {
   font-family: var(--font-display), var(--font-devanagari), Georgia, serif;

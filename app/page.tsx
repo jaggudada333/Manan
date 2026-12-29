@@ -53,10 +53,10 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
             <Link href="/read" className="rounded-full bg-ink px-6 py-3.5 text-[15px] font-medium text-paper hover:bg-maroon">
-              Snap a page →
+              Start reading →
             </Link>
             <Link href="/read?sample=1" className="border-b border-ink/40 pb-0.5 text-[15px] hover:border-maroon hover:text-maroon">
-              Try a sample page →
+              Try a local sample →
             </Link>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function Home() {
           <article className="bg-paper p-7"><p className="label text-maroon">Explain</p><h3 className="mt-4 font-serif text-2xl">Write your own meaning</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Example: “The librarian helps children choose stories.” Manan connects that reflection to exact source quotations.</p></article>
           <article className="bg-paper p-7"><p className="label text-maroon">Review</p><h3 className="mt-4 font-serif text-2xl">Keep one question</h3><p className="mt-3 text-[15px] leading-relaxed text-ink/70">Example: “Who helps the children choose a story?” Answer aloud later. The result is recorded as feedback, not a certification.</p></article>
         </div>
-        <p className="mt-5 text-sm text-ink/60">The Marathi sample appears only after “Try a sample page” is selected. No provider request is made while this page is displayed.</p>
+        <p className="mt-5 text-sm text-ink/60">Loading the Marathi sample uses prewritten example text locally, with no scan or provider request. Optional audio and study tools still run only when you choose them.</p>
       </section>
 
       <ScriptTunnel />

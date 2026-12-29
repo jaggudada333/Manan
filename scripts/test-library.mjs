@@ -45,6 +45,7 @@ await lib.deleteBook(unrelated.book.id);
 check(()=>assert.equal(db.get(lib.LIBRARY_KEY).some(b=>b.id===unrelated.book.id),false));
 globalThis.FileReader=class {readAsDataURL(blob){blob.arrayBuffer().then(buf=>{this.result=`data:${blob.type||'application/octet-stream'};base64,${Buffer.from(buf).toString('base64')}`;this.onload?.()})}};
 const backup=load('lib/client/backup.ts');
+const readerData=load('lib/client/reader-data.ts');
 check(()=>assert.throws(()=>backup.validateBackup({schema:'wrong',version:1,items:[]}),/not a Manan/));
 check(()=>assert.throws(()=>backup.validateBackup({schema:'manan-local-backup',version:2,items:[]}),/not supported/));
 check(()=>assert.throws(()=>backup.validateBackup({schema:'manan-local-backup',version:1,created:1,items:[{key:'manan:cards',type:'json',value:null}]}),/library|cards/u));
@@ -75,46 +76,80 @@ if(remaining&&remaining.pages.length){
   const malformedGuideBackup={schema:'manan-local-backup',version:1,created:1,items:[...existingNullExport.items,{key:existingGuideKey,type:'json',value:{guide:{bad:true}}}]};
   check(()=>assert.throws(()=>backup.prepareBackup(malformedGuideBackup),/guide|evidence/u));
 }
-const correctedLibrary=db.get(lib.LIBRARY_KEY);
-if(Array.isArray(correctedLibrary)&&correctedLibrary.length){
-  const owner=correctedLibrary.find(b=>b.pages?.some(p=>p.revision>=1));
-  if(owner){
-    const page=owner.pages[0];
-    if(page.revision>=2){
-    const historicalRevision=page.revision-1;
-    const historicalReflection=`manan:page-reflection:v1:${owner.id}:${page.id}:${historicalRevision}:hi-IN`;
-    const historicalClip=`${historicalReflection}:clip`;
-    db.set(historicalReflection,'My historical reflection.');
-    db.set(historicalClip,new Blob(['historical-recording'],{type:'audio/webm'}));
-    db.set(`manan:page-reflection:v1:${owner.id}:${page.id}:${historicalRevision}:hi-IN:guide`,{
-      note:'Historical note',
-      guide:{
-        ideas:[{idea:'Historical idea',paragraph:1,quote:'Older quote'}],
-        recall:{q:'Old question?',a:'Old answer.',paragraph:1,quote:'Older quote'}
-      }
-    });
-    db.set('manan:cards',[...(db.get('manan:cards')||[]),{
-      id:'historical-card',
-      q:'Old recall?',
-      a:'Old answer.',
-      book:owner.title,
-      from:owner.from,
-      to:owner.to,
-      step:1,
-      due:Date.now()+86400000,
-      made:Date.now(),
-      bookId:owner.id,
-      pageId:page.id,
-      sourceRevision:historicalRevision
-    }]);
-    const correctedExport=JSON.parse(await backup.backupJson());
-    check(()=>assert(correctedExport.items.some(item=>item.key===historicalReflection)));
-    check(()=>assert(correctedExport.items.some(item=>item.key===historicalClip)));
-    check(()=>assert(correctedExport.items.some(item=>item.key.endsWith(':guide'))));
-    const correctedPrepared=backup.prepareBackup(correctedExport);
-    check(()=>assert(correctedPrepared.items.has(historicalReflection)));
-    check(()=>assert(correctedPrepared.items.has(historicalClip)));
+const deterministicPhoto=new Blob(['corrected-photo'],{type:'image/jpeg'});
+const deterministic=await lib.addPage(null,'Corrected reader','mr-IN','hi-IN',deterministicPhoto,[{id:'dp1',text:'Original source text.',box:[0,.1,1,.2]}]);
+const deterministicCurrent=lib.applyCorrection(deterministic.page,['Corrected source text.']);
+await lib.updatePage(deterministic.book.id,deterministic.page.id,()=>deterministicCurrent);
+const oldRevision=deterministic.page.revision;
+const oldReflectionKey=`manan:page-reflection:v1:${deterministic.book.id}:${deterministic.page.id}:${oldRevision}:hi-IN`;
+const oldGuideKey=`${oldReflectionKey}:guide`;
+const oldClipKey=`${oldReflectionKey}:clip`;
+db.set(oldReflectionKey,'My historical reflection.');
+db.set(oldClipKey,new Blob(['historical-audio'],{type:'audio/webm'}));
+db.set(oldGuideKey,{
+  note:'My historical reflection.',
+  guide:{
+    ideas:[{idea:'Historical idea',paragraph:1,quote:'Original source text.'}],
+    recall:{q:'Historical question?',a:'Historical answer.',paragraph:1,quote:'Original source text.'}
   }
-}
-}
+});
+await store.addCards([{q:'Historical question?',a:'Historical answer.',book:deterministic.book.title,from:'mr-IN',to:'hi-IN',bookId:deterministic.book.id,pageId:deterministic.page.id,sourceRevision:oldRevision}]);
+const currentReflectionKey=`manan:page-reflection:v1:${deterministic.book.id}:${deterministic.page.id}:${deterministicCurrent.revision}:hi-IN`;
+db.set(currentReflectionKey,'My note remains available after correction.');
+const correctedExport=JSON.parse(await backup.backupJson());
+check(()=>assert(correctedExport.items.some(item=>item.key===oldReflectionKey)));
+check(()=>assert(correctedExport.items.some(item=>item.key===oldClipKey)));
+check(()=>assert(correctedExport.items.some(item=>item.key===oldGuideKey)));
+check(()=>assert(correctedExport.items.some(item=>item.key===currentReflectionKey)));
+check(()=>assert(correctedExport.items.some(item=>item.key==='manan:cards')));
+const correctedPrepared=backup.prepareBackup(correctedExport);
+check(()=>assert(correctedPrepared.items.has(oldReflectionKey)));
+check(()=>assert(correctedPrepared.items.has(oldClipKey)));
+check(()=>assert(correctedPrepared.items.has(oldGuideKey)));
+check(()=>assert(correctedPrepared.items.has(currentReflectionKey)));
+const exportedCards=correctedPrepared.items.get('manan:cards');
+check(()=>assert(Array.isArray(exportedCards)&&exportedCards.some(card=>card.sourceRevision===oldRevision)));
+check(()=>assert.equal(correctedPrepared.items.get(lib.LIBRARY_KEY).find(book=>book.id===deterministic.book.id).pages[0].revision,deterministicCurrent.revision));
+const currentBooks=await lib.loadLibrary();
+const currentBook=currentBooks.find(book=>book.id===deterministic.book.id);
+const currentPage=currentBook.pages[0];
+const currentGuide={ideas:[{idea:'The library is a local place.',paragraph:1,quote:'Corrected source text.'}],recall:{q:'What was corrected?',a:'The source text.',paragraph:1,quote:'Corrected source text.'}};
+db.set(`${currentReflectionKey}:guide`,{note:'My note remains available after correction.',guide:currentGuide});
+await store.addCards([{q:'What was corrected?',a:'The source text.',book:currentBook.title,from:currentBook.from,to:currentBook.to,bookId:currentBook.id,pageId:currentPage.id,sourceRevision:currentPage.revision}]);
+const activeCard=(await store.loadCards()).find(item=>item.bookId===currentBook.id&&item.sourceRevision===currentPage.revision);
+const currentCards=db.get('manan:cards').map(card=>card.id===activeCard?.id?{...card,due:Date.now()-1}:card);
+db.set('manan:cards',currentCards);
+const overview=await readerData.loadResumeOverview(currentBook,currentPage);
+check(()=>assert.equal(overview.explanation,'My note remains available after correction.'));
+check(()=>assert.equal(overview.quote,'Corrected source text.'));
+check(()=>assert.equal(overview.questionTiming,'due'));
+check(()=>assert(overview.question?.bookId===currentBook.id));
+db.set(`${currentReflectionKey}:revision`,'My revised current explanation.');
+const revisedOverview=await readerData.loadResumeOverview(currentBook,currentPage);
+check(()=>assert.equal(revisedOverview.explanation,'My revised current explanation.'));
+const historicalSearch=await readerData.searchLocalLibrary(currentBooks,'My historical reflection');
+check(()=>assert(historicalSearch.some(result=>result.kind==='reflection'&&result.bookId===currentBook.id&&result.historical)));
+const activeSearch=await readerData.searchLocalLibrary(currentBooks,'Corrected source text');
+check(()=>assert(activeSearch.some(result=>result.kind==='page'&&result.bookId===currentBook.id&&!result.historical)));
+const blankSearch=await readerData.searchLocalLibrary(currentBooks,'   ');
+check(()=>assert.equal(blankSearch.length,0));
+const legacyPage=await lib.addPage(null,'Legacy notes','mr-IN','hi-IN',new Blob(['legacy-photo'],{type:'image/jpeg'}),[{id:'legacy-page',text:'Legacy page text: बालक वाचतात.',box:null}]);
+const legacyNoteKey=`manan:reflection:v1:mr-IN:hi-IN:${JSON.stringify(['Legacy page text: बालक वाचतात.'])}`;
+db.set(legacyNoteKey,'Legacy note about बालक.');
+await lib.addPage(null,'Same words, other book','mr-IN','hi-IN',new Blob(['other-photo'],{type:'image/jpeg'}),[{id:'other-page',text:'Shared Unicode: पुस्तक.',box:null}]);
+await lib.addPage(null,'Shared words too','mr-IN','hi-IN',new Blob(['other-photo-2'],{type:'image/jpeg'}),[{id:'shared-page',text:'Shared Unicode: पुस्तक.',box:null}]);
+const unicodeResults=await readerData.searchLocalLibrary(await lib.loadLibrary(),'पुस्तक');
+check(()=>assert.equal(unicodeResults.filter(result=>result.kind==='page').length,2));
+check(()=>assert(new Set(unicodeResults.filter(result=>result.kind==='page').map(result=>result.bookId)).size===2));
+const legacyResults=await readerData.searchLocalLibrary(await lib.loadLibrary(),'Legacy note');
+check(()=>assert.equal(legacyResults.filter(result=>result.kind==='reflection').length,1));
+check(()=>assert.equal(legacyResults[0].bookId,legacyPage.book.id));
+const ambiguousLegacyKey=`manan:reflection:v1:mr-IN:hi-IN:${JSON.stringify(['Shared Unicode: पुस्तक.'])}`;
+db.set(ambiguousLegacyKey,'A note for ambiguous identical pages.');
+const ambiguousResults=await readerData.searchLocalLibrary(await lib.loadLibrary(),'ambiguous identical');
+check(()=>assert.equal(ambiguousResults.length,0));
+await store.addWord({word:'वाचनालय',meaning:'A place to read',book:legacyPage.book.title,from:'mr-IN',to:'hi-IN',bookId:legacyPage.book.id,pageId:legacyPage.page.id,sourceRevision:legacyPage.page.revision});
+const vocabularyResults=await readerData.searchLocalLibrary(await lib.loadLibrary(),'वाचनालय');
+check(()=>assert.equal(vocabularyResults[0].kind,'vocabulary'));
+check(()=>assert.equal(vocabularyResults[0].pageId,legacyPage.page.id));
 console.log(`PASS: ${count} library/source-revision checks; no network or provider calls.`);

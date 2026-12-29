@@ -8,6 +8,7 @@ const PARAS = [
 ];
 
 export const SAMPLE_BOOK = `Sample · ${TITLE}`;
+export const SAMPLE_LINES = PARAS;
 
 export async function samplePage(): Promise<File> {
   const family = getComputedStyle(document.documentElement).getPropertyValue("--font-devanagari").trim() || "serif";
